@@ -602,6 +602,78 @@
     max-height: 150px;
     overflow-y: auto;
   }
+  /* ファーストビュー：特徴・固定カウンター・空欄時のボタン */
+  .features {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 0;
+    margin: 0 0 14px;
+  }
+  .features li {
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-radius: 999px;
+    padding: 5px 11px;
+  }
+  .sticky-count {
+    position: -webkit-sticky;
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px 18px;
+    margin: 0 -16px 12px;
+    padding: calc(8px + env(safe-area-inset-top, 0px)) 16px 8px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+  }
+  .sticky-count .big {
+    font-size: 1.9rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+  }
+  .sticky-count .unit {
+    font-size: 0.78rem;
+    color: var(--text-sub);
+    margin-left: 4px;
+  }
+  .sticky-count .sub {
+    font-size: 1.1rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .sticky-count .remain {
+    margin-left: auto;
+    font-size: 0.9rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .sticky-count .remain.over { color: var(--danger); }
+  .sticky-count .remain:empty { display: none; }
+  .empty-actions {
+    display: none;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 0 18px 14px;
+  }
+  .empty-actions.show { display: flex; }
+  .chars-link {
+    font-size: 0.82rem;
+    margin: 14px 0 0;
+  }
+  .chars-link a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .chars-link a:hover { text-decoration: underline; }
 </style>
 </head>
 <body>
@@ -620,6 +692,17 @@
   <section class="tool-block active" data-tab-panel="count">
   <h1 data-i18n="h1_count">文字数カウント・テキスト整形</h1>
   <p class="lead" data-i18n="lead_count">入力はブラウザ内で完結し、どこにも送信されません。</p>
+  <ul class="features">
+    <li data-i18n="feat_1">絵文字・𠮷も1文字で正確にカウント</li>
+    <li data-i18n="feat_2">バイト数・原稿用紙・機種依存文字もチェック</li>
+    <li data-i18n="feat_3">登録不要・無料</li>
+  </ul>
+
+  <div class="sticky-count" id="stickyCount" aria-live="polite">
+    <span><span class="big" id="stickyChar">0</span><span class="unit" data-i18n="sticky_char_unit">文字</span></span>
+    <span><span class="sub" id="stickyByte">0</span><span class="unit" data-i18n="sticky_byte_unit">バイト(UTF-8)</span></span>
+    <span class="remain" id="stickyRemain"></span>
+  </div>
 
   <div class="toolbar">
     <select id="presetSelect">
@@ -661,6 +744,10 @@
 
   <div class="editor-panel">
     <textarea id="editor" placeholder="ここに文章を入力・貼り付けしてください" data-i18n-placeholder="editor_placeholder"></textarea>
+    <div class="empty-actions" id="emptyActions">
+      <button type="button" class="action" id="pasteBtn" data-i18n="btn_paste">クリップボードから貼り付け</button>
+      <button type="button" class="action" id="sampleBtn" data-i18n="btn_sample">サンプル文を入れる</button>
+    </div>
     <div class="statbar">
       <div class="stat"><div class="num" id="charCount">0</div><div class="label" data-i18n="stat_char">文字数</div></div>
       <div class="stat"><div class="num" id="charCountNoSpace">0</div><div class="label" data-i18n="stat_charNoSpace">文字数(除空白)</div></div>
@@ -716,6 +803,8 @@
     </div>
     <div class="split-output" id="splitOutput"></div>
   </div>
+
+  <p class="chars-link"><a href="chars.html" data-i18n="chars_link_count">100・140・400字など、よく使う文字数の目安とテスト用文字列 →</a></p>
   </section>
 
   <section class="tool-block" data-tab-panel="dummy">
@@ -758,7 +847,7 @@
       <button class="action" id="genClearBtn" data-i18n="btn_genClear">クリア</button>
     </div>
 
-    <div class="td-panel">
+    <div class="td-panel" id="testData">
       <h2 class="section-title" data-i18n="td_title">テストデータ生成（境界値・混在）</h2>
       <p class="lead" data-i18n="td_lead">「ちょうどN文字」の文字列を、境界値（N-1 / N / N+1）つきでまとめて作れます。入力欄の文字数制限テストなどにどうぞ。</p>
 
@@ -771,6 +860,8 @@
           <option value="mixed" selected data-i18n="td_pattern_mixed">全角半角混在（半角カナ含む）</option>
           <option value="surrogate" data-i18n="td_pattern_surrogate">サロゲートペア入り（𠮷・絵文字）</option>
           <option value="spaces" data-i18n="td_pattern_spaces">空白・改行・タブ入り</option>
+          <option value="repeatHalfA" data-i18n="td_pattern_repeatHalfA">半角aの繰り返し</option>
+          <option value="repeatFullA" data-i18n="td_pattern_repeatFullA">全角あの繰り返し</option>
         </select>
       </div>
       <div class="gen-types" id="tdLengths">
@@ -784,6 +875,7 @@
         <button class="action primary" id="tdGenerateBtn" data-i18n="btn_generate">生成する</button>
       </div>
       <div class="split-output" id="tdOutput"></div>
+      <p class="chars-link"><a href="chars.html" data-i18n="chars_link_td">よく使う文字数（255・256・4000など）ごとのテスト用文字列はこちら →</a></p>
     </div>
   </section>
 
@@ -826,6 +918,7 @@
     <nav>
       <a href="usage.html" data-i18n="nav_usage">使い方</a>
       <a href="guide.html" data-i18n="nav_guide">解説記事</a>
+      <a href="chars.html" data-i18n="nav_chars">文字数別</a>
       <a href="faq.html" data-i18n="nav_faq">よくある質問</a>
       <a href="about.html" data-i18n="footer_about">運営者情報</a>
       <a href="privacy.html" data-i18n="footer_privacy">プライバシーポリシー</a>
@@ -841,19 +934,42 @@
 const tabButtons = document.querySelectorAll('.tab-btn');
 const tabPanels = document.querySelectorAll('[data-tab-panel]');
 
-tabButtons.forEach(btn => {
-  btn.addEventListener('click', () => {
-    const target = btn.dataset.tab;
-    tabButtons.forEach(b => {
-      const isActive = b === btn;
-      b.classList.toggle('active', isActive);
-      b.setAttribute('aria-selected', isActive ? 'true' : 'false');
-    });
-    tabPanels.forEach(panel => {
-      panel.classList.toggle('active', panel.dataset.tabPanel === target);
-    });
+function activateTab(target) {
+  if (![...tabButtons].some(b => b.dataset.tab === target)) return false;
+  tabButtons.forEach(b => {
+    const isActive = b.dataset.tab === target;
+    b.classList.toggle('active', isActive);
+    b.setAttribute('aria-selected', isActive ? 'true' : 'false');
   });
+  tabPanels.forEach(panel => {
+    panel.classList.toggle('active', panel.dataset.tabPanel === target);
+  });
+  return true;
+}
+
+tabButtons.forEach(btn => {
+  btn.addEventListener('click', () => activateTab(btn.dataset.tab));
 });
+
+// URLでタブを直接指定して開く：?tab=dummy / ?tab=diff、#testData（テストデータ生成へ移動）
+// 指定があれば true を返す（その場合は入力欄への自動フォーカスをしない）
+function applyTabFromUrl() {
+  let tab = null;
+  try {
+    tab = new URLSearchParams(location.search).get('tab');
+  } catch (e) {
+    // 何もしない
+  }
+  const hash = location.hash.replace(/^#/, '');
+  if (hash === 'testData') {
+    activateTab('dummy');
+    const el = document.getElementById('testData');
+    if (el) requestAnimationFrame(() => el.scrollIntoView());
+    return true;
+  }
+  if (!tab && (hash === 'dummy' || hash === 'diff')) tab = hash;
+  return tab ? activateTab(tab) && tab !== 'count' : false;
+}
 
 const editor = document.getElementById('editor');
 const presetSelect = document.getElementById('presetSelect');
@@ -1015,6 +1131,22 @@ const I18N = {
     toast_diffTooLong: 'テキストが長すぎるため比較できません（文字数を減らしてください）',
     toast_diffNone: '差分はありませんでした',
     toast_diffFound: (added, removed) => `追加${added}字・削除${removed}字の差分を検出しました`,
+    feat_1: '絵文字・𠮷も1文字で正確にカウント',
+    feat_2: 'バイト数・原稿用紙・機種依存文字もチェック',
+    feat_3: '登録不要・無料',
+    sticky_char_unit: '文字',
+    sticky_byte_unit: 'バイト(UTF-8)',
+    btn_paste: 'クリップボードから貼り付け',
+    btn_sample: 'サンプル文を入れる',
+    toast_pasteFail: '貼り付けできませんでした。Ctrl+V（スマホは長押し）で貼り付けてください',
+    toast_pasteEmpty: 'クリップボードが空です',
+    toast_sampleInserted: 'サンプル文を入れました',
+    sample_text: 'モジツールは、文字数とバイト数をその場で数えるツールです。\n絵文字😀や「𠮷野家」の𠮷も1文字として数えます。\n丸数字の①や㈱のような機種依存文字も、チェックボタンで見つけられます。',
+    td_pattern_repeatHalfA: '半角aの繰り返し',
+    td_pattern_repeatFullA: '全角あの繰り返し',
+    chars_link_count: '100・140・400字など、よく使う文字数の目安とテスト用文字列 →',
+    chars_link_td: 'よく使う文字数（255・256・4000など）ごとのテスト用文字列はこちら →',
+    nav_chars: '文字数別',
   },
   en: {
     tab_count: 'Character Count & Text Format',
@@ -1153,6 +1285,22 @@ const I18N = {
     toast_diffTooLong: 'Text is too long to compare (please reduce the character count)',
     toast_diffNone: 'No differences found',
     toast_diffFound: (added, removed) => `Found a diff: +${added} / -${removed} characters`,
+    feat_1: 'Emoji & 𠮷 counted as 1 character',
+    feat_2: 'Bytes, manuscript pages & risky characters',
+    feat_3: 'Free, no sign-up',
+    sticky_char_unit: 'chars',
+    sticky_byte_unit: 'bytes (UTF-8)',
+    btn_paste: 'Paste from clipboard',
+    btn_sample: 'Insert sample text',
+    toast_pasteFail: 'Could not paste. Use Ctrl+V (or long-press on mobile).',
+    toast_pasteEmpty: 'The clipboard is empty',
+    toast_sampleInserted: 'Inserted sample text',
+    sample_text: 'MojiTool counts characters and bytes as you type.\nEmoji like 😀 and rare kanji like 𠮷 count as one character each.\nRisky characters such as ① or ㈱ can be found with the check button.',
+    td_pattern_repeatHalfA: 'Repeated half-width "a"',
+    td_pattern_repeatFullA: 'Repeated full-width "あ"',
+    chars_link_count: 'Common lengths (100, 140, 400 chars…) with ready-made test strings (JA) →',
+    chars_link_td: 'Test strings for common lengths (255, 256, 4000…) (JA) →',
+    nav_chars: 'By length (JA)',
   },
 };
 
@@ -1242,6 +1390,9 @@ function updateStats() {
   document.getElementById('lineCount').textContent = lineCount.toLocaleString();
   document.getElementById('byteCount').textContent = byteCount.toLocaleString();
   document.getElementById('genkoCount').textContent = genkoCount.toLocaleString();
+  document.getElementById('stickyChar').textContent = charCount.toLocaleString();
+  document.getElementById('stickyByte').textContent = byteCount.toLocaleString();
+  document.getElementById('emptyActions').classList.toggle('show', text === '');
 
   updateGauge(charCount);
 }
@@ -1312,8 +1463,11 @@ function xWeightedLength(text) {
 
 function updateGauge(charCount) {
   const key = presetSelect.value;
+  const stickyRemain = document.getElementById('stickyRemain');
   if (key === 'none' || !presets[key] || presets[key].limit === null) {
     limitGauge.classList.remove('show');
+    stickyRemain.textContent = '';
+    stickyRemain.classList.remove('over');
     wasOver = false;
     return;
   }
@@ -1327,6 +1481,9 @@ function updateGauge(charCount) {
   limitLabel.textContent = t('limit_label' + sfx, name[currentLang], limit);
   limitRemain.textContent = isOver ? t('limit_remain_over' + sfx, Math.abs(remain)) : t('limit_remain_left' + sfx, remain);
   limitRemain.classList.toggle('over', isOver);
+  // 上部の固定バーにも残り文字数を出す
+  stickyRemain.textContent = limitRemain.textContent;
+  stickyRemain.classList.toggle('over', isOver);
   const pct = Math.min(100, (charCount / limit) * 100);
   limitBar.style.width = pct + '%';
   limitBar.classList.toggle('over', isOver);
@@ -1342,6 +1499,33 @@ editor.addEventListener('input', () => {
   scheduleDraftSave();
 });
 presetSelect.addEventListener('change', () => updateStats());
+
+// 入力欄が空のときだけ出すボタン：クリップボードから貼り付け／サンプル文
+document.getElementById('pasteBtn').addEventListener('click', async () => {
+  try {
+    const text = await navigator.clipboard.readText();
+    if (!text) {
+      showToast(t('toast_pasteEmpty'));
+      editor.focus();
+      return;
+    }
+    editor.value = text;
+    updateStats();
+    scheduleDraftSave();
+    editor.focus();
+  } catch (e) {
+    // 権限がない・非対応ブラウザなど
+    showToast(t('toast_pasteFail'));
+    editor.focus();
+  }
+});
+
+document.getElementById('sampleBtn').addEventListener('click', () => {
+  editor.value = t('sample_text');
+  updateStats();
+  scheduleDraftSave();
+  showToast(t('toast_sampleInserted'));
+});
 
 document.getElementById('clearBtn').addEventListener('click', () => {
   editor.value = '';
@@ -1501,6 +1685,8 @@ const TD_POOLS = {
   mixed: ['あ', 'a', 'ア', '1', '亜', 'A', 'ｱ', 'い', 'b', 'Ａ', '２'],
   surrogate: ['あ', 'a', '𠮷', '😀', '1', '亜', '🍣', 'A', '𩸽', '🎉'],
   spaces: ['あ', 'a', ' ', '　', '\n', '1', '\t'],
+  repeatHalfA: ['a'],
+  repeatFullA: ['あ'],
 };
 
 function buildTestString(pool, length) {
@@ -1874,6 +2060,16 @@ restoreLanguage();
 restoreDraft();
 updateStats();
 updateGenStats();
+
+// PCで開いたときだけ入力欄に自動フォーカス（スマホでは急にキーボードが出ないよう、フォーカスしない）
+const tabFromUrl = applyTabFromUrl();
+if (!tabFromUrl && window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  try {
+    editor.focus({ preventScroll: true });
+  } catch (e) {
+    editor.focus();
+  }
+}
 
 // PWA対応：Service Workerを登録し、オフラインでも主要ページを開けるようにする
 if ('serviceWorker' in navigator) {

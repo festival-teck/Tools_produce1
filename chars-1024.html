@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<link rel="canonical" href="https://moji.labfond.com/chars-1024.html">
+<script>
+  if (location.hostname.endsWith("github.io")) {
+    var path = location.pathname.replace(/^\/Tools_produce1/, "");
+    location.replace("https://moji.labfond.com" + path + location.search + location.hash);
+  }
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-V8JH33MYT1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-V8JH33MYT1');
+  gtag('config', 'G-GK0SS0BLJ9');
+</script>
+<title>1,024文字の目安とテスト用文字列｜バイト数・原稿用紙換算 | モジツール</title>
+<meta name="description" content="1,024文字はどのくらい？ 2の10乗。半角なら1KiB。UTF-8のバイト数・原稿用紙換算と、1,024字ちょうど（前後±1字）のテスト用文字列をコピーできます。">
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#3b6ef6">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+  :root {
+    --bg: #f7f7f8;
+    --panel: #ffffff;
+    --border: #e2e2e6;
+    --text: #1a1a1e;
+    --text-sub: #6b6b74;
+    --accent: #3b6ef6;
+    --accent-soft: #eef2ff;
+    --danger: #e0503c;
+    --radius: 14px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #17171a;
+      --panel: #201f23;
+      --border: #34333a;
+      --text: #f0f0f2;
+      --text-sub: #9b9aa3;
+      --accent: #6f93ff;
+      --accent-soft: #262a3f;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic UI", "Segoe UI", sans-serif;
+    padding: env(safe-area-inset-top, 0px) 16px env(safe-area-inset-bottom, 0px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .wrap { width: 100%; max-width: 780px; padding: 24px 0 40px; }
+  .site-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; gap: 8px; }
+  .site-brand { font-size: 0.95rem; font-weight: 800; color: var(--text); text-decoration: none; letter-spacing: 0.02em; }
+  .site-footer {
+    margin-top: 36px; padding-top: 16px; border-top: 1px solid var(--border);
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px;
+    font-size: 0.75rem; color: var(--text-sub);
+  }
+  .site-footer nav { display: flex; gap: 14px; flex-wrap: wrap; }
+  .site-footer a { color: var(--text-sub); text-decoration: none; }
+  .site-footer a:hover { color: var(--accent); }
+  .breadcrumb { font-size: 0.75rem; color: var(--text-sub); margin: 0 0 10px; }
+  .breadcrumb a { color: var(--text-sub); }
+  h1 { font-size: 1.25rem; font-weight: 700; margin: 0 0 4px; }
+  .lead { color: var(--text-sub); font-size: 0.85rem; margin: 0 0 24px; }
+  .doc-panel { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; }
+  .doc-panel + .doc-panel { margin-top: 16px; }
+  .doc-panel h2 { font-size: 1.05rem; font-weight: 700; margin: 0 0 12px; color: var(--accent); }
+  .doc-panel p, .doc-panel li { font-size: 0.9rem; line-height: 1.85; }
+  .doc-panel a { color: var(--accent); }
+  .note { font-size: 0.8rem !important; color: var(--text-sub); background: var(--bg); border-radius: 10px; padding: 10px 14px; }
+  .tbl-wrap { overflow-x: auto; margin: 10px 0 6px; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.86rem; }
+  th, td { border-bottom: 1px solid var(--border); padding: 8px 6px; text-align: left; vertical-align: top; }
+  th { color: var(--text-sub); font-weight: 700; font-size: 0.78rem; }
+  td.num { white-space: nowrap; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
+  .ts-item { border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; }
+  .ts-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 0.8rem; color: var(--text-sub); }
+  .ts-head b { color: var(--text); }
+  .ts-preview { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.8rem; margin-top: 6px; overflow-wrap: anywhere; color: var(--text-sub); }
+  .copy-btn {
+    font-family: inherit; font-size: 0.75rem; font-weight: 600; padding: 5px 12px; border-radius: 999px;
+    background: var(--accent-soft); border: 1px solid transparent; color: var(--accent); cursor: pointer; white-space: nowrap;
+  }
+  .copy-btn:active { opacity: 0.7; }
+  .cta { display: inline-block; margin: 6px 8px 4px 0; padding: 10px 18px; border-radius: 999px; background: var(--accent); color: #fff !important; text-decoration: none; font-weight: 700; font-size: 0.88rem; }
+  .cta.sub { background: var(--accent-soft); color: var(--accent) !important; }
+  .len-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 4px 0 0; list-style: none; }
+  .len-chips a { display: inline-block; font-size: 0.8rem; font-weight: 600; padding: 5px 11px; border-radius: 999px; background: var(--bg); border: 1px solid var(--border); text-decoration: none; }
+  .len-chips a[aria-current] { background: var(--accent-soft); border-color: transparent; }
+  .card-list { list-style: none; padding: 0; margin: 0; }
+  .card-list li { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
+  .card-list a { font-weight: 700; text-decoration: none; }
+  .card-list a:hover { text-decoration: underline; }
+  .card-list p { margin: 2px 0 0; font-size: 0.84rem; color: var(--text-sub); line-height: 1.7; }
+  .toast {
+    position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
+    background: var(--text); color: var(--bg); padding: 10px 18px; border-radius: 999px; font-size: 0.85rem; font-weight: 600;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s ease; z-index: 10; white-space: nowrap;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="site-header">
+    <a class="site-brand" href="index.html">モジツール</a>
+  </header>
+  <p class="breadcrumb"><a href="index.html">モジツール</a> › <a href="chars.html">文字数別</a> › 1,024字</p>
+  <h1>1,024文字の目安とテスト用文字列</h1>
+  <p class="lead">2の10乗。半角なら1KiB。換算表と、そのまま使えるテスト用文字列をまとめました。</p>
+
+  <div class="doc-panel">
+    <h2>1,024文字はどんな長さ？</h2>
+    <p>1024は2<sup>10</sup>で、1KiB（キビバイト）のバイト数です。</p>
+    <p>半角英数字1024字はUTF-8で1,024バイト（1KiB）ですが、全角1024字は3,072バイト（3KiB）になります。「1KBまで」のような上限が文字数なのかバイト数なのかで、入る日本語の量が3倍違う点に注意が必要です。</p>
+    <p class="note">※サービスや製品の仕様値は、2026年12月時点の公開情報にもとづく目安です。変更されることがあるため、最新の情報は各公式サイトでご確認ください。</p>
+  </div>
+
+  <div class="doc-panel">
+    <h2>1,024文字の換算表</h2>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>項目</th><th style="text-align:right">1,024文字のとき</th></tr></thead>
+      <tbody>
+        <tr data-key="genko"><td>400字詰め原稿用紙</td><td class="num">2.56枚分（3枚に収まる）</td></tr>
+        <tr data-key="lines"><td>20字詰めの行数</td><td class="num">52行</td></tr>
+        <tr data-key="utf8_half"><td>UTF-8（半角英数字）</td><td class="num">1,024バイト</td></tr>
+        <tr data-key="utf8_full"><td>UTF-8（全角かな・漢字）</td><td class="num">3,072バイト</td></tr>
+        <tr data-key="utf8_supp"><td>UTF-8（絵文字・𠮷など）</td><td class="num">4,096バイト</td></tr>
+        <tr data-key="sjis"><td>Shift_JIS（半角／全角）</td><td class="num">1,024／2,048バイト</td></tr>
+        <tr data-key="utf16"><td>UTF-16（ふつうの文字／サロゲートペア文字）</td><td class="num">2,048／4,096バイト</td></tr>
+        <tr data-key="x"><td>Xでの数え方（半角／全角）</td><td class="num">1,024／2,048</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">※同じ種類の文字だけで1,024字書いた場合の値です。実際の文章は文字の種類が混ざるため、<a href="index.html">文字数カウント</a>で確認してください。</p>
+  </div>
+
+  <div class="doc-panel" id="test-strings">
+    <h2>1,024文字のテスト用文字列</h2>
+    <p>入力欄の文字数制限のテストでは、上限ちょうど（N）に加えて、1つ少ない（N-1）・1つ多い（N+1）の3つを試すのが基本です（境界値テスト）。</p>
+    <div class="ts-item" data-char="a" data-len="1023" data-kind="half"><div class="ts-head"><span><b>半角a 1,023字（N-1）</b>：<span class="ts-chars">-</span>文字 ／ <span class="ts-bytes">-</span>バイト(UTF-8)</span><button type="button" class="copy-btn">コピー</button></div><div class="ts-preview"></div></div>
+    <div class="ts-item" data-char="a" data-len="1024" data-kind="half"><div class="ts-head"><span><b>半角a 1,024字（N）</b>：<span class="ts-chars">-</span>文字 ／ <span class="ts-bytes">-</span>バイト(UTF-8)</span><button type="button" class="copy-btn">コピー</button></div><div class="ts-preview"></div></div>
+    <div class="ts-item" data-char="a" data-len="1025" data-kind="half"><div class="ts-head"><span><b>半角a 1,025字（N+1）</b>：<span class="ts-chars">-</span>文字 ／ <span class="ts-bytes">-</span>バイト(UTF-8)</span><button type="button" class="copy-btn">コピー</button></div><div class="ts-preview"></div></div>
+    <div class="ts-item" data-char="あ" data-len="1023" data-kind="full"><div class="ts-head"><span><b>全角あ 1,023字（N-1）</b>：<span class="ts-chars">-</span>文字 ／ <span class="ts-bytes">-</span>バイト(UTF-8)</span><button type="button" class="copy-btn">コピー</button></div><div class="ts-preview"></div></div>
+    <div class="ts-item" data-char="あ" data-len="1024" data-kind="full"><div class="ts-head"><span><b>全角あ 1,024字（N）</b>：<span class="ts-chars">-</span>文字 ／ <span class="ts-bytes">-</span>バイト(UTF-8)</span><button type="button" class="copy-btn">コピー</button></div><div class="ts-preview"></div></div>
+    <div class="ts-item" data-char="あ" data-len="1025" data-kind="full"><div class="ts-head"><span><b>全角あ 1,025字（N+1）</b>：<span class="ts-chars">-</span>文字 ／ <span class="ts-bytes">-</span>バイト(UTF-8)</span><button type="button" class="copy-btn">コピー</button></div><div class="ts-preview"></div></div>
+    <p class="note">※文字数はコードポイント単位（絵文字や𠮷も1文字）で数えています。</p>
+    <a class="cta" href="index.html#testData">ほかの文字種でテストデータを作る →</a>
+    <a class="cta sub" href="index.html">文字数カウントへ</a>
+  </div>
+
+  <div class="doc-panel">
+    <h2>ほかの文字数</h2>
+    <ul class="len-chips"><li><a href="chars-100.html">100字</a></li><li><a href="chars-120.html">120字</a></li><li><a href="chars-140.html">140字</a></li><li><a href="chars-160.html">160字</a></li><li><a href="chars-255.html">255字</a></li><li><a href="chars-256.html">256字</a></li><li><a href="chars-280.html">280字</a></li><li><a href="chars-400.html">400字</a></li><li><a href="chars-500.html">500字</a></li><li><a href="chars-1000.html">1,000字</a></li><li><a href="chars-1024.html" aria-current="page">1,024字</a></li><li><a href="chars-2000.html">2,000字</a></li><li><a href="chars-2200.html">2,200字</a></li><li><a href="chars-3000.html">3,000字</a></li><li><a href="chars-4000.html">4,000字</a></li><li><a href="chars-8000.html">8,000字</a></li><li><a href="chars-10000.html">10,000字</a></li><li><a href="chars-32767.html">32,767字</a></li><li><a href="chars-65535.html">65,535字</a></li></ul>
+    <p style="margin-top:12px"><a href="chars.html">文字数別の一覧へ</a></p>
+  </div>
+
+  <footer class="site-footer">
+    <span>© 2026 モジツール</span>
+    <nav>
+      <a href="usage.html">使い方</a>
+      <a href="guide.html">解説記事</a>
+      <a href="chars.html">文字数別</a>
+      <a href="faq.html">よくある質問</a>
+      <a href="about.html">運営者情報</a>
+      <a href="privacy.html">プライバシーポリシー</a>
+      <a href="contact.html">お問い合わせ</a>
+    </nav>
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(function () {
+  const toast = document.getElementById('toast');
+  let timer = null;
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(timer);
+    timer = setTimeout(() => toast.classList.remove('show'), 2000);
+  }
+  async function copy(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch (e) {
+      const tmp = document.createElement('textarea');
+      tmp.value = text;
+      tmp.style.position = 'fixed';
+      tmp.style.opacity = '0';
+      document.body.appendChild(tmp);
+      tmp.select();
+      document.execCommand('copy');
+      document.body.removeChild(tmp);
+    }
+    showToast('コピーしました');
+  }
+  const enc = new TextEncoder();
+  document.querySelectorAll('.ts-item').forEach(item => {
+    const ch = item.dataset.char;
+    const len = parseInt(item.dataset.len, 10);
+    const str = ch.repeat(len);
+    item.querySelector('.ts-chars').textContent = [...str].length.toLocaleString();
+    item.querySelector('.ts-bytes').textContent = enc.encode(str).length.toLocaleString();
+    const preview = str.length > 40 ? str.slice(0, 40) + '…' : str;
+    item.querySelector('.ts-preview').textContent = preview;
+    item.querySelector('.copy-btn').addEventListener('click', () => copy(str));
+  });
+})();
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
