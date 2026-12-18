@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<link rel="canonical" href="https://moji.labfond.com/guide-broken-count.html">
+<script>
+  if (location.hostname.endsWith("github.io")) {
+    var path = location.pathname.replace(/^\/Tools_produce1/, "");
+    location.replace("https://moji.labfond.com" + path + location.search + location.hash);
+  }
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-V8JH33MYT1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-V8JH33MYT1');
+  gtag('config', 'G-GK0SS0BLJ9');
+</script>
+<title>家族の絵文字は何文字？ 見た目・JavaScript・UTF-8・Xで文字数がずれる理由 | モジツール</title>
+<meta name="description" content="👨‍👩‍👧や𠮷を入れると、文字数は数え方によって1にも2にも5にも8にも18にもなります。見た目・コードポイント・JavaScriptのlength・UTF-8のバイト数・Xの換算を実測で分解し、テスト用の「意地悪な文字セット」をコピーできます。">
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#3b6ef6">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+  :root {
+    --bg: #f7f7f8;
+    --panel: #ffffff;
+    --border: #e2e2e6;
+    --text: #1a1a1e;
+    --text-sub: #6b6b74;
+    --accent: #3b6ef6;
+    --accent-soft: #eef2ff;
+    --danger: #e0503c;
+    --radius: 14px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #17171a;
+      --panel: #201f23;
+      --border: #34333a;
+      --text: #f0f0f2;
+      --text-sub: #9b9aa3;
+      --accent: #6f93ff;
+      --accent-soft: #262a3f;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #17171a;
+    --panel: #201f23;
+    --border: #34333a;
+    --text: #f0f0f2;
+    --text-sub: #9b9aa3;
+    --accent: #6f93ff;
+    --accent-soft: #262a3f;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic UI", "Segoe UI", sans-serif;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .wrap { width: 100%; max-width: 780px; padding: 24px 0 40px; }
+  .site-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .site-brand { font-size: 0.95rem; font-weight: 800; color: var(--text); text-decoration: none; letter-spacing: 0.02em; }
+  .site-nav { display: flex; gap: 14px; flex-wrap: wrap; }
+  .site-nav a { font-size: 0.78rem; color: var(--text-sub); text-decoration: none; }
+  .site-nav a:hover { color: var(--accent); }
+  .site-footer {
+    margin-top: 36px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 0.75rem;
+    color: var(--text-sub);
+  }
+  .site-footer nav { display: flex; gap: 14px; flex-wrap: wrap; }
+  .site-footer a { color: var(--text-sub); text-decoration: none; }
+  .site-footer a:hover { color: var(--accent); }
+  h1 { font-size: 1.25rem; font-weight: 700; margin: 0 0 4px; }
+  .lead { color: var(--text-sub); font-size: 0.85rem; margin: 0 0 24px; }
+  .doc-panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+  }
+  .doc-panel + .doc-panel { margin-top: 16px; }
+  .doc-panel h2 { font-size: 1.05rem; font-weight: 700; margin: 0 0 12px; color: var(--accent); }
+  .doc-panel h3 { font-size: 0.92rem; font-weight: 700; margin: 20px 0 6px; }
+  .doc-panel h3:first-of-type { margin-top: 4px; }
+  .doc-panel p, .doc-panel li { font-size: 0.9rem; line-height: 1.85; color: var(--text); }
+  .doc-panel ul { margin: 4px 0 0; padding-left: 1.4em; }
+  .doc-panel a { color: var(--accent); }
+  .toc {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 20px;
+  }
+  .toc a {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-radius: 999px;
+    padding: 6px 14px;
+    text-decoration: none;
+  }
+
+  .doc-panel code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.86em; background: var(--accent-soft); padding: 1px 5px; border-radius: 5px; }
+  .tbl-wrap { overflow-x: auto; margin: 10px 0 16px; }
+  .doc-panel table { border-collapse: collapse; width: 100%; font-size: 0.86rem; }
+  .doc-panel th, .doc-panel td { border-bottom: 1px solid var(--border); padding: 8px 6px; text-align: left; vertical-align: top; }
+  .doc-panel th { color: var(--text-sub); font-weight: 700; font-size: 0.78rem; white-space: nowrap; }
+  .doc-panel td.num { white-space: nowrap; font-weight: 700; }
+  .note { font-size: 0.8rem !important; color: var(--text-sub) !important; background: var(--bg); border-radius: 10px; padding: 10px 14px; }
+  .cta { display: inline-block; margin: 6px 0 4px; padding: 10px 18px; border-radius: 999px; background: var(--accent); color: #fff !important; text-decoration: none; font-weight: 700; font-size: 0.88rem; }
+  .card-list { list-style: none; padding: 0 !important; }
+  .card-list li { border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; }
+  .card-list a { font-weight: 700; text-decoration: none; }
+  .card-list a:hover { text-decoration: underline; }
+  .card-list p { margin: 4px 0 0; font-size: 0.84rem; color: var(--text-sub); line-height: 1.7; }
+  .byline { font-size: 0.75rem; color: var(--text-sub); margin: -16px 0 20px; }
+  .breadcrumb { font-size: 0.75rem; color: var(--text-sub); margin: 0 0 10px; }
+  .breadcrumb a { color: var(--text-sub); }
+  table.split { min-width: 640px; }
+  table.split td.ch { font-size: 1.15rem; white-space: nowrap; }
+  table.split td.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  table.split td.cp { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.74rem; color: var(--text-sub); }
+  table.split tr.total td { font-weight: 700; border-top: 2px solid var(--text); }
+  .lab-input { width: 100%; font: inherit; font-size: 1.1rem; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--panel); color: var(--text); }
+  .set-item { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; border-bottom: 1px solid var(--border); padding: 10px 0; }
+  .set-item .s-ch { font-size: 1.2rem; min-width: 3.2em; }
+  .set-item .s-desc { flex: 1; font-size: 0.84rem; line-height: 1.7; }
+  .set-item .s-desc b { display: block; font-size: 0.88rem; }
+  .copy-btn { font: inherit; font-size: 0.78rem; font-weight: 700; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--text); background: var(--panel); color: var(--text); cursor: pointer; white-space: nowrap; }
+  .copy-all { background: var(--text); color: var(--panel); margin-top: 12px; }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 10px 18px; border-radius: 6px; font-size: 0.85rem; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .2s; }
+  .toast.show { opacity: 1; }
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8669900012623128" crossorigin="anonymous"></script>
+</head>
+<body>
+<div class="wrap">
+  <header class="site-header">
+    <a class="site-brand" href="index.html">モジツール</a>
+  </header>
+
+  <p class="breadcrumb"><a href="index.html">モジツール</a> › <a href="guide.html">解説記事</a> › 文字数がずれる理由</p>
+  <h1>家族の絵文字は何文字？ 文字数が数え方でずれる理由</h1>
+  <p class="lead">👨‍👩‍👧 は、数え方によって 1・2・5・8・18 のどれにもなります。見た目・コードポイント・JavaScript・UTF-8・X の換算を、実測で分解しました。</p>
+  <p class="byline">文・計測：FD（フリーランスのQAエンジニア）　公開：2026年12月19日　計測：2026年12月19日（Node.js と Chrome の Intl.Segmenter で計測）</p>
+
+  <div class="doc-panel">
+    <h2>まず結論：「1文字」の単位は5種類ある</h2>
+    <p>「文字数」と言っても、システムが何を1つと数えているかはばらばらです。よく使われるのは次の5つです。</p>
+    <ul>
+      <li><b>見た目の文字（書記素クラスタ）</b>：人が1文字と感じる単位。ブラウザでは <code>Intl.Segmenter</code> で数えられます。</li>
+      <li><b>コードポイント</b>：Unicode の文字番号（U+3042 など）の数。モジツールの「文字数」はこの単位です。</li>
+      <li><b>UTF-16 のコード単位</b>：JavaScript の <code>length</code> や Java の <code>String.length()</code> の単位。𠮷や絵文字は1つで2になります。</li>
+      <li><b>バイト数</b>：保存・送信するときの大きさ。UTF-8 なら日本語は1字3バイト、絵文字は4バイト以上。</li>
+      <li><b>重み付きの数</b>：X（旧Twitter）のように、文字の種類ごとに1や2を足す数え方。</li>
+    </ul>
+    <p>ふつうのひらがなや英数字では、このうち多くが同じ値になるので違いに気づきません。差が出るのは、次の表のような文字です。</p>
+  </div>
+
+  <div class="doc-panel">
+    <h2>実測：同じ1文字が、数え方でこう変わる</h2>
+    <div class="tbl-wrap"><table class="split">
+      <thead><tr><th>文字</th><th>説明</th><th>見た目</th><th>コードポイント</th><th>JSのlength</th><th>UTF-8</th><th>Xの換算</th><th>中身</th></tr></thead>
+      <tbody>
+        <tr><td class="ch">A</td><td>半角英字</td><td class="n">1</td><td class="n">1</td><td class="n">1</td><td class="n">1</td><td class="n">1</td><td class="cp">U+0041</td></tr>
+        <tr><td class="ch">あ</td><td>ひらがな</td><td class="n">1</td><td class="n">1</td><td class="n">1</td><td class="n">3</td><td class="n">2</td><td class="cp">U+3042</td></tr>
+        <tr><td class="ch">が</td><td>1文字で入力した「が」</td><td class="n">1</td><td class="n">1</td><td class="n">1</td><td class="n">3</td><td class="n">2</td><td class="cp">U+304C</td></tr>
+        <tr><td class="ch">が</td><td>「か」＋濁点で入力した「が」</td><td class="n">1</td><td class="n">2</td><td class="n">2</td><td class="n">6</td><td class="n">2</td><td class="cp">U+304B U+3099</td></tr>
+        <tr><td class="ch">ｶﾞ</td><td>半角カナの濁音</td><td class="n">1</td><td class="n">2</td><td class="n">2</td><td class="n">6</td><td class="n">4</td><td class="cp">U+FF76 U+FF9E</td></tr>
+        <tr><td class="ch">𠮷</td><td>つちよし（サロゲートペア文字）</td><td class="n">1</td><td class="n">1</td><td class="n">2</td><td class="n">4</td><td class="n">2</td><td class="cp">U+20BB7</td></tr>
+        <tr><td class="ch">葛󠄀</td><td>異体字セレクタ付きの漢字</td><td class="n">1</td><td class="n">2</td><td class="n">3</td><td class="n">7</td><td class="n">4</td><td class="cp">U+845B U+E0100</td></tr>
+        <tr><td class="ch">😀</td><td>絵文字</td><td class="n">1</td><td class="n">1</td><td class="n">2</td><td class="n">4</td><td class="n">2</td><td class="cp">U+1F600</td></tr>
+        <tr><td class="ch">👍🏽</td><td>肌の色つきの絵文字</td><td class="n">1</td><td class="n">2</td><td class="n">4</td><td class="n">8</td><td class="n">2</td><td class="cp">U+1F44D U+1F3FD</td></tr>
+        <tr><td class="ch">🇯🇵</td><td>国旗</td><td class="n">1</td><td class="n">2</td><td class="n">4</td><td class="n">8</td><td class="n">2</td><td class="cp">U+1F1EF U+1F1F5</td></tr>
+        <tr><td class="ch">👨‍👩‍👧</td><td>家族の絵文字</td><td class="n">1</td><td class="n">5</td><td class="n">8</td><td class="n">18</td><td class="n">2</td><td class="cp">U+1F468 U+200D U+1F469 U+200D U+1F467</td></tr>
+        <tr><td class="ch">（見えない）</td><td>ゼロ幅スペース</td><td class="n">1</td><td class="n">1</td><td class="n">1</td><td class="n">3</td><td class="n">1</td><td class="cp">U+200B</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">※2026年12月19日に、Node.js（Intl.Segmenter・Buffer.byteLength）とモジツールのX換算で計測した値です。Xの換算は、X公式の<a href="https://docs.x.com/fundamentals/counting-characters" rel="noopener" target="_blank">文字数カウントの説明</a>（絵文字は組み合わせにかかわらず1つ2、NFC に正規化してから数える）にもとづきます。</p>
+    <h3>表から分かること</h3>
+    <ul>
+      <li><b>👨‍👩‍👧</b>は、3人の絵文字を「ゼロ幅接合子（ZWJ, U+200D）」でつないだもので、中身は5つのコードポイントです。JavaScript では1人あたり2、ZWJ が1なので length は8、UTF-8 では 4×3＋3×2＝18バイトになります。Xでは「絵文字1つ＝2」なので2です。</li>
+      <li><b>𠮷</b>はコードポイントでは1文字ですが、U+FFFF を超える文字（サロゲートペア文字）なので、JavaScript の length は2です。</li>
+      <li><b>が</b>は、1文字（U+304C）で入力した場合と、「か」＋濁点（U+3099）の2文字で入力した場合があり、見た目は同じでもコードポイントの数が違います。Xは数える前に NFC に正規化するので、どちらも2です。</li>
+      <li><b>ゼロ幅スペース</b>は画面に何も表示されないのに、1文字・3バイトあります。</li>
+    </ul>
+  </div>
+
+  <div class="doc-panel" id="lab">
+    <h2>自分で分解してみる</h2>
+    <p>入力した文字を見た目の1文字ずつに区切り、中身のコードポイントと各単位の数を表示します。入力はブラウザの中だけで処理され、どこにも送信されません。</p>
+    <input class="lab-input" id="labInput" type="text" value="A𠮷👨‍👩‍👧が" aria-label="分解する文字">
+    <div class="tbl-wrap"><table class="split" id="labTable">
+      <thead><tr><th>見た目の1文字</th><th>コードポイント</th><th>JSのlength</th><th>UTF-8</th><th>Xの換算</th><th>中身</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+    <noscript><p class="note">この分解表は JavaScript で動きます。上の「実測」の表は JavaScript なしでも読めます。</p></noscript>
+  </div>
+
+  <div class="doc-panel" id="ijiwaru">
+    <h2>テスト用「意地悪な文字セット」</h2>
+    <p>入力欄の文字数制限・切り詰め・保存・検索のテストで、ふつうの文字では見つからない不具合を出しやすい文字です。1つずつ、またはまとめてコピーできます。</p>
+      <div class="set-item"><span class="s-ch">𠮷</span><span class="s-desc"><b>サロゲートペア文字</b>JavaScript の length が2になる。MySQL の utf8mb3（旧 utf8）では保存できない4バイト文字。</span><button type="button" class="copy-btn" data-copy="𠮷">コピー</button></div>
+      <div class="set-item"><span class="s-ch">👨‍👩‍👧</span><span class="s-desc"><b>ZWJ でつないだ絵文字</b>見た目1文字・コードポイント5個・UTF-8で18バイト。途中で切ると別の絵文字に化ける。</span><button type="button" class="copy-btn" data-copy="👨‍👩‍👧">コピー</button></div>
+      <div class="set-item"><span class="s-ch">👍🏽</span><span class="s-desc"><b>肌の色の修飾つき絵文字</b>2つのコードポイント。切り詰めで色の部分だけが残ることがある。</span><button type="button" class="copy-btn" data-copy="👍🏽">コピー</button></div>
+      <div class="set-item"><span class="s-ch">🇯🇵</span><span class="s-desc"><b>国旗</b>2つの地域指示記号の組み合わせ。1つだけ残ると「J」の記号になる。</span><button type="button" class="copy-btn" data-copy="🇯🇵">コピー</button></div>
+      <div class="set-item"><span class="s-ch">か゛</span><span class="s-desc"><b>濁点を別の文字で書いた「が」</b>見た目は「が」と同じだが2文字。検索・重複チェック・文字数でずれる（NFC で1文字にまとまる）。</span><button type="button" class="copy-btn" data-copy="が">コピー</button></div>
+      <div class="set-item"><span class="s-ch">ｶﾞ</span><span class="s-desc"><b>半角カナの濁音</b>2文字だが、書記素では1文字。全角変換すると「ガ」1文字になる。</span><button type="button" class="copy-btn" data-copy="ｶﾞ">コピー</button></div>
+      <div class="set-item"><span class="s-ch">葛󠄀</span><span class="s-desc"><b>異体字セレクタ付きの漢字</b>人名・地名で使われる。見た目1文字、コードポイント2個、UTF-8で7バイト。</span><button type="button" class="copy-btn" data-copy="葛󠄀">コピー</button></div>
+      <div class="set-item"><span class="s-ch">​</span><span class="s-desc"><b>ゼロ幅スペース（U+200B）</b>見えないが1文字。コピペで紛れ込み、「空欄チェック」や一致判定をすり抜ける。</span><button type="button" class="copy-btn" data-copy="​">コピー</button></div>
+      <div class="set-item"><span class="s-ch">　</span><span class="s-desc"><b>全角スペース（U+3000）</b>JavaScript の trim() では消えるが、ほかの言語やDBの関数では消えないことがある。</span><button type="button" class="copy-btn" data-copy="　">コピー</button></div>
+      <div class="set-item"><span class="s-ch">〜～</span><span class="s-desc"><b>波ダッシュ（U+301C）と全角チルダ（U+FF5E）</b>見た目がほぼ同じ別の文字。Shift_JIS との変換で化けたり、別の文字に置き換わったりすることがある。</span><button type="button" class="copy-btn" data-copy="〜～">コピー</button></div>
+      <div class="set-item"><span class="s-ch">①㈱</span><span class="s-desc"><b>機種依存文字</b>古い環境や Shift_JIS 前提のシステムで文字化けしやすい。</span><button type="button" class="copy-btn" data-copy="①㈱">コピー</button></div>
+      <div class="set-item"><span class="s-ch">a⏎b</span><span class="s-desc"><b>CRLF の改行</b>画面では改行1つだが2文字。フォームから送ると改行が CRLF になり、サーバー側で1改行を2文字と数えることがある。</span><button type="button" class="copy-btn" data-copy="a&#13;&#10;b">コピー</button></div>
+    <button type="button" class="copy-btn copy-all" data-copy="𠮷👨‍👩‍👧👍🏽🇯🇵がｶﾞ葛󠄀​　〜～①㈱">改行以外をまとめてコピー</button>
+  </div>
+
+  <div class="doc-panel">
+    <h2>テストで確かめたいこと</h2>
+    <ul>
+      <li><b>上限がどの単位か</b>：仕様書の「100文字まで」が、画面（JavaScript の length）・サーバー・DB のどの単位で判定されているかを確認します。単位がずれていると、画面では通ったのに保存でエラーになる、といった不具合になります。</li>
+      <li><b>切り詰めの位置</b>：上限で文字列を切る処理が、サロゲートペアや ZWJ の途中で切っていないか。途中で切ると「?」や □、別の絵文字が表示されます。</li>
+      <li><b>保存できるか</b>：4バイト文字（𠮷・絵文字）が DB の文字コードで保存できるか。MySQL なら utf8mb4 が必要です。</li>
+      <li><b>同じ文字と判定されるか</b>：「が」（1文字）と「か゛」（2文字）、全角チルダと波ダッシュなど、見た目が同じ文字の検索・重複チェック。</li>
+    </ul>
+    <p>境界値（上限ちょうど・1つ超え）のテスト用文字列は、<a href="chars.html">文字数別のページ</a>からコピーできます。</p>
+    <a class="cta" href="index.html">文字数をカウントする →</a>
+    <h2>あわせて読みたい</h2>
+    <ul>
+      <li><a href="guide-test-chars.html">サロゲートペア・機種依存文字とは</a></li>
+      <li><a href="guide-bytes.html">全角・半角・バイト数の違い</a></li>
+      <li><a href="guide-limits.html">主要サービスの文字数上限 早見表</a>（Threads は絵文字を UTF-8 のバイト数で数えるなど、サービスごとの違い）</li>
+      <li><a href="chars-255.html">255文字</a>・<a href="chars-280.html">280文字</a>・<a href="chars-500.html">500文字</a>のページ</li>
+    </ul>
+  </div>
+
+  <footer class="site-footer">
+    <span>© 2026 モジツール</span>
+    <nav>
+      <a href="usage.html">使い方</a>
+      <a href="guide.html">解説記事</a>
+      <a href="chars.html">文字数別</a>
+      <a href="faq.html">よくある質問</a>
+      <a href="about.html">運営者情報</a>
+      <a href="https://labfond.com/">labfondのほかのサイト</a>
+      <a href="privacy.html">プライバシーポリシー</a>
+      <a href="contact.html">お問い合わせ</a>
+    </nav>
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(function () {
+  const enc = new TextEncoder();
+  const W1 = [[0, 4351], [8192, 8205], [8208, 8223], [8242, 8247]];
+  const seg = (typeof Intl !== 'undefined' && Intl.Segmenter) ? new Intl.Segmenter('ja', { granularity: 'grapheme' }) : null;
+  function xw(g) {
+    if (/\p{Extended_Pictographic}|\p{Regional_Indicator}|\u20E3/u.test(g)) return 2;
+    let t = 0;
+    for (const ch of g.normalize('NFC')) { const c = ch.codePointAt(0); t += W1.some(([a, b]) => c >= a && c <= b) ? 1 : 2; }
+    return t;
+  }
+  const cpStr = g => [...g].map(c => 'U+' + c.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')).join(' ');
+  function esc(t) { const d = document.createElement('span'); d.textContent = t; return d.innerHTML; }
+  const input = document.getElementById('labInput');
+  const tbody = document.querySelector('#labTable tbody');
+  function render() {
+    const s = input.value;
+    const gs = seg ? Array.from(seg.segment(s), x => x.segment) : [...s];
+    let tc = 0, tj = 0, tu = 0, tx = 0, rows = '';
+    for (const g of gs) {
+      const c = [...g].length, j = g.length, u = enc.encode(g).length, x = xw(g);
+      tc += c; tj += j; tu += u; tx += x;
+      rows += '<tr><td class="ch">' + (g.trim() ? esc(g) : '（空白）') + '</td><td class="n">' + c + '</td><td class="n">' + j + '</td><td class="n">' + u + '</td><td class="n">' + x + '</td><td class="cp">' + cpStr(g) + '</td></tr>';
+    }
+    rows += '<tr class="total"><td>合計 ' + gs.length + '文字</td><td class="n">' + tc + '</td><td class="n">' + tj + '</td><td class="n">' + tu + '</td><td class="n">' + tx + '</td><td></td></tr>';
+    tbody.innerHTML = rows;
+  }
+  input.addEventListener('input', render);
+  render();
+  const toast = document.getElementById('toast');
+  let timer = null;
+  document.querySelectorAll('[data-copy]').forEach(btn => btn.addEventListener('click', async () => {
+    const v = btn.dataset.copy;
+    try { await navigator.clipboard.writeText(v); } catch (e) {
+      const t = document.createElement('textarea'); t.value = v; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove();
+    }
+    toast.textContent = 'コピーしました'; toast.classList.add('show');
+    clearTimeout(timer); timer = setTimeout(() => toast.classList.remove('show'), 1800);
+  }));
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>

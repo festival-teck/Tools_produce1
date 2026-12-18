@@ -1480,7 +1480,8 @@ function xWeightedLength(text) {
     ? Array.from(new Intl.Segmenter('ja', { granularity: 'grapheme' }).segment(s), x => x.segment)
     : [...s];
   for (const g of graphemes) {
-    if (/\p{Extended_Pictographic}/u.test(g)) { total += 2; continue; }
+    // 絵文字（国旗・キーキャップを含む）は、組み合わせにかかわらず1つ2
+    if (/\p{Extended_Pictographic}|\p{Regional_Indicator}|\u20E3/u.test(g)) { total += 2; continue; }
     for (const ch of g) {
       const cp = ch.codePointAt(0);
       total += X_WEIGHT1_RANGES.some(([a, b]) => cp >= a && cp <= b) ? 1 : 2;
