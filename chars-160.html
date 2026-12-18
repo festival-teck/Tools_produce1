@@ -105,6 +105,9 @@
   .card-list a { font-weight: 700; text-decoration: none; }
   .card-list a:hover { text-decoration: underline; }
   .card-list p { margin: 2px 0 0; font-size: 0.84rem; color: var(--text-sub); line-height: 1.7; }
+  .src-h { font-size: 0.8rem; color: var(--text-sub); margin: 14px 0 4px; font-weight: 700; }
+  .src-list { margin: 0 0 8px; padding-left: 1.2em; }
+  .src-list li { font-size: 0.78rem !important; line-height: 1.6 !important; }
   .toast {
     position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
     background: var(--text); color: var(--bg); padding: 10px 18px; border-radius: 999px; font-size: 0.85rem; font-weight: 600;
@@ -125,9 +128,12 @@
 
   <div class="doc-panel">
     <h2>160文字はどんな長さ？</h2>
-    <p>SMS（ショートメッセージ）は、国際規格では1通あたり<b>半角英数字（GSM 7ビット文字）で160字</b>、日本語などを含む場合（UCS-2）は<b>70字</b>です。</p>
-    <p>日本の携帯電話会社のSMSでは、全角670字程度まで送れるように拡張されている場合があります。上限は事業者や送信方法（法人向けSMS配信サービスなど）によって異なるため、利用するサービスの仕様を確認してください。</p>
-    <p class="note">※サービスや製品の仕様値は、2026年12月時点の公開情報にもとづく目安です。変更されることがあるため、最新の情報は各公式サイトでご確認ください。</p>
+    <p>SMS（ショートメッセージ）の1通は、半角英数字だけなら<b>160字</b>、日本語を含むと<b>70字</b>です。1通に入るデータ量は同じで、半角英数字は1字7ビット（160字×7ビット＝1,120ビット）、日本語を含むときは1字2バイト（70字×2バイト＝140バイト＝1,120ビット）で送るため、字数が変わります。</p>
+    <p>それより長いSMSは、複数の通をつなげて送ります。つなぐための情報を各通に入れる分、1通に入る字数は全角67字・半角153字に減ります。ドコモの「最大670字（半角英数字のみなら1,530字）」は、67字×10通・153字×10通にあたります（ドコモの説明では、71〜670字のSMSは1回の送信で2〜10通分になります）。</p>
+    <p>古い機種などでは全角70字までしか入力できない場合があるため、相手の環境が分からない連絡では70字以内に収めると確実です。</p>
+    <h3 class="src-h">出典（2026年12月19日に確認）</h3>
+    <ul class="src-list"><li><a href="https://www.docomo.ne.jp/service/sms/usage/" rel="noopener" target="_blank">NTTドコモ「SMS ご利用方法」</a></li></ul>
+    <p class="note">※仕様値は2026年12月19日時点で公式の資料を確認したものです。変更されることがあるため、利用前に各公式サイトでもご確認ください。主要サービスの上限は<a href="guide-limits.html#hayami">文字数上限の早見表</a>にまとめています。</p>
   </div>
 
   <div class="doc-panel">

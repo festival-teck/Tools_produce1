@@ -105,6 +105,9 @@
   .card-list a { font-weight: 700; text-decoration: none; }
   .card-list a:hover { text-decoration: underline; }
   .card-list p { margin: 2px 0 0; font-size: 0.84rem; color: var(--text-sub); line-height: 1.7; }
+  .src-h { font-size: 0.8rem; color: var(--text-sub); margin: 14px 0 4px; font-weight: 700; }
+  .src-list { margin: 0 0 8px; padding-left: 1.2em; }
+  .src-list li { font-size: 0.78rem !important; line-height: 1.6 !important; }
   .toast {
     position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
     background: var(--text); color: var(--bg); padding: 10px 18px; border-radius: 999px; font-size: 0.85rem; font-weight: 600;
@@ -126,8 +129,10 @@
   <div class="doc-panel">
     <h2>2,200文字はどんな長さ？</h2>
     <p>Instagram の投稿のキャプション（本文）の上限は2,200字です。</p>
-    <p>ハッシュタグもキャプションの文字数に含まれます。</p>
-    <p class="note">※サービスや製品の仕様値は、2026年12月時点の公開情報にもとづく目安です。変更されることがあるため、最新の情報は各公式サイトでご確認ください。</p>
+    <p>Instagram API のドキュメントでは、キャプションは「最大2,200字・ハッシュタグ30個・@タグ20個」とされています。ハッシュタグや @メンションもキャプションの一部なので、2,200字に含まれます。</p>
+    <h3 class="src-h">出典（2026年12月19日に確認）</h3>
+    <ul class="src-list"><li><a href="https://developers.secure.facebook.com/docs/instagram-api/reference/ig-user/media" rel="noopener" target="_blank">Instagram API「IG User Media」（Meta for Developers）</a></li></ul>
+    <p class="note">※仕様値は2026年12月19日時点で公式の資料を確認したものです。変更されることがあるため、利用前に各公式サイトでもご確認ください。主要サービスの上限は<a href="guide-limits.html#hayami">文字数上限の早見表</a>にまとめています。</p>
   </div>
 
   <div class="doc-panel">

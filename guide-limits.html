@@ -19,8 +19,8 @@
   gtag('config', 'G-V8JH33MYT1');
   gtag('config', 'G-GK0SS0BLJ9');
 </script>
-<title>用途別・文字数の上限と目安｜X・Instagram・原稿用紙 | モジツール</title>
-<meta name="description" content="X（旧Twitter）・Threads・Instagram・LINE公式アカウントの文字数上限と、原稿用紙・作文・エントリーシートなどの文字数の目安を、用途別にまとめて解説します。">
+<title>主要サービスの文字数上限 早見表（公式資料で確認済み）｜X・Threads・Instagram・DB | モジツール</title>
+<meta name="description" content="X・Threads・Instagram・LINE公式アカウント・Discord・SMSから、MySQL・Oracle・SQL Server・Excelまで、文字数の上限を公式資料で確認し、出典と確認日つきの早見表にしました。単位が文字かバイトかも分かります。">
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#3b6ef6">
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -143,6 +143,24 @@
   .card-list li { border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; }
   .card-list a { font-weight: 700; text-decoration: none; }
   .card-list a:hover { text-decoration: underline; }
+  .byline { font-size: 0.75rem; color: var(--text-sub); margin: -16px 0 20px; }
+  .breadcrumb { font-size: 0.75rem; color: var(--text-sub); margin: 0 0 10px; }
+  .breadcrumb a { color: var(--text-sub); }
+  .checked { font-size: 0.82rem !important; }
+  table.limits td { font-size: 0.82rem; }
+  table.limits td a { font-size: 0.76rem; }
+  .sub-link { font-size: 0.74rem; }
+  table.limits td.num { text-align: left; white-space: nowrap; }
+  @media (max-width: 600px) {
+    table.limits thead { display: none; }
+    table.limits, table.limits tbody, table.limits tr, table.limits td { display: block; width: 100%; }
+    table.limits tr { border-bottom: 1px solid var(--border); padding: 10px 0; }
+    table.limits td { border: 0; padding: 2px 0; }
+    table.limits td::before { content: attr(data-label); display: inline-block; min-width: 6.5em; font-size: 0.72rem; color: var(--text-sub); font-weight: 700; }
+    table.limits td[data-label="分類"] { font-size: 0.72rem; color: var(--text-sub); }
+    table.limits td[data-label="分類"]::before { content: none; }
+    table.limits td.num { white-space: normal; }
+  }
   .card-list p { margin: 4px 0 0; font-size: 0.84rem; color: var(--text-sub); line-height: 1.7; }
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8669900012623128" crossorigin="anonymous"></script>
@@ -153,31 +171,52 @@
     <a class="site-brand" href="index.html">モジツール</a>
   </header>
 
-  <h1>用途別・文字数の上限と目安</h1>
-  <p class="lead">SNSの投稿から作文・エントリーシートまで、何文字書けるかを用途別に整理します。</p>
+  <p class="breadcrumb"><a href="index.html">モジツール</a> › <a href="guide.html">解説記事</a> › 文字数上限の早見表</p>
+  <h1>主要サービスの文字数上限 早見表</h1>
+  <p class="lead">SNS・メッセージからデータベース・Excelまで、文字数の上限を公式の資料で確かめ、出典と確認日を付けてまとめました。</p>
+  <p class="byline">文・確認：FD（フリーランスのQAエンジニア）　公開：2026年10月9日　最終確認：2026年12月19日</p>
 
-  <div class="doc-panel">
-    <p>文章を書くときに気になる「何文字まで書けるか」を、用途別にまとめました。サービスが決めている<b>上限</b>と、慣習としての<b>目安</b>は性質が違うので、分けて紹介します。</p>
-    <p class="note">※各サービスの上限は仕様変更されることがあります。投稿前には、実際の入力画面で確認することをおすすめします（2026年10月時点の情報）。</p>
-
-    <h2>SNSの文字数上限</h2>
-    <div class="tbl-wrap"><table>
-      <thead><tr><th>サービス</th><th>上限</th><th>ポイント</th></tr></thead>
+  <div class="doc-panel" id="hayami">
+    <h2>早見表</h2>
+    <p>同じ「上限500」でも、<b>文字で数えるのか、バイトで数えるのか、重みを付けて数えるのか</b>はサービスによって違います。表の「単位・数え方」の列まで見てください。値は、各サービスや製品の公式ドキュメント・ヘルプで確認したものだけを載せています。</p>
+    <!-- LIMITS:START -->
+    <p class="checked">確認日：<b>2026年12月19日</b>（すべて公式の資料で確認。確認できなかったものは載せていません）</p>
+    <div class="tbl-wrap"><table class="limits">
+      <thead><tr><th>分類</th><th>対象</th><th>上限</th><th>単位・数え方</th><th>出典</th></tr></thead>
       <tbody>
-        <tr><td>X（旧Twitter）</td><td class="num">280</td><td>日本語（ひらがな・カタカナ・漢字）は<b>1文字を2として数える</b>ため、日本語だけなら実質<b>140文字</b>。英数字は1として数えます。</td></tr>
-        <tr><td>Threads</td><td class="num">500字</td><td>1投稿あたりの上限。</td></tr>
-        <tr><td>Instagram</td><td class="num">2,200字</td><td>キャプション（投稿の説明文）の上限。</td></tr>
-        <tr><td>LINE公式アカウント</td><td class="num">500字</td><td>テキストメッセージ1吹き出しあたりの上限。</td></tr>
+        <tr><td data-label="分類">SNS・メッセージ</td><td data-label="対象">X（旧Twitter）の投稿<br><a class="sub-link" href="chars-280.html">280字のページ</a></td><td class="num" data-label="上限">280</td><td data-label="単位・数え方">重み付きで数える。日本語・絵文字は1つ2、URLは長さにかかわらず23</td><td data-label="出典"><a href="https://docs.x.com/fundamentals/counting-characters" rel="noopener" target="_blank">X Developer Platform「Counting characters」</a></td></tr>
+        <tr><td data-label="分類">SNS・メッセージ</td><td data-label="対象">Threads の投稿<br><a class="sub-link" href="chars-500.html">500字のページ</a></td><td class="num" data-label="上限">500</td><td data-label="単位・数え方">API の説明では、絵文字は UTF-8 のバイト数で数える</td><td data-label="出典"><a href="https://developers.facebook.com/documentation/threads/posts" rel="noopener" target="_blank">Threads API「Posts」（Meta for Developers）</a></td></tr>
+        <tr><td data-label="分類">SNS・メッセージ</td><td data-label="対象">Threads の添付テキスト<br><a class="sub-link" href="chars-10000.html">10,000字のページ</a></td><td class="num" data-label="上限">10,000</td><td data-label="単位・数え方">文字</td><td data-label="出典"><a href="https://about.fb.com/ja/news/2025/09/attach-text-threads-posts-share-longer-perspectives/amp/" rel="noopener" target="_blank">Meta ニュースルーム（2025年9月）Threadsの長文テキスト添付</a></td></tr>
+        <tr><td data-label="分類">SNS・メッセージ</td><td data-label="対象">Instagram のキャプション<br><a class="sub-link" href="chars-2200.html">2,200字のページ</a></td><td class="num" data-label="上限">2,200</td><td data-label="単位・数え方">文字。API の説明では、ハッシュタグ30個・@タグ20個まで</td><td data-label="出典"><a href="https://developers.secure.facebook.com/docs/instagram-api/reference/ig-user/media" rel="noopener" target="_blank">Instagram API「IG User Media」（Meta for Developers）</a></td></tr>
+        <tr><td data-label="分類">SNS・メッセージ</td><td data-label="対象">LINE公式アカウントのテキストメッセージ<br><a class="sub-link" href="chars-500.html">500字のページ</a></td><td class="num" data-label="上限">500</td><td data-label="単位・数え方">文字（吹き出し1つあたり）</td><td data-label="出典"><a href="https://www.lycbiz.com/jp/manual/OfficialAccountManager/broadcast-formats/" rel="noopener" target="_blank">LINEヤフー for Business「メッセージ配信の形式」</a></td></tr>
+        <tr><td data-label="分類">SNS・メッセージ</td><td data-label="対象">Discord のメッセージ<br><a class="sub-link" href="chars-2000.html">2,000字のページ</a></td><td class="num" data-label="上限">2,000</td><td data-label="単位・数え方">文字（有料の Nitro は4,000）</td><td data-label="出典"><a href="https://support.discord.com/hc/en-us/articles/33694251638295" rel="noopener" target="_blank">Discord ヘルプ「Discord Account Caps, Server Caps, and More」</a></td></tr>
+        <tr><td data-label="分類">SNS・メッセージ</td><td data-label="対象">LinkedIn の投稿</td><td class="num" data-label="上限">3,000</td><td data-label="単位・数え方">文字</td><td data-label="出典"><a href="https://www.linkedin.com/help/linkedin/answer/86780" rel="noopener" target="_blank">LinkedIn ヘルプ「Differences between posting updates and publishing articles」</a></td></tr>
+        <tr><td data-label="分類">SNS・メッセージ</td><td data-label="対象">SMS（ドコモ）<br><a class="sub-link" href="chars-160.html">160字のページ</a></td><td class="num" data-label="上限">70／670</td><td data-label="単位・数え方">全角。1通は全角70字（半角160字）、対応機種では最大全角670字（半角1,530字）</td><td data-label="出典"><a href="https://www.docomo.ne.jp/service/sms/usage/" rel="noopener" target="_blank">NTTドコモ「SMS ご利用方法」</a></td></tr>
+        <tr><td data-label="分類">ウェブ</td><td data-label="対象">Google 検索の説明文（meta description）<br><a class="sub-link" href="chars-120.html">120字のページ</a></td><td class="num" data-label="上限">上限なし</td><td data-label="単位・数え方">長さの上限はなく、検索結果では端末の幅に合わせて省略される</td><td data-label="出典"><a href="https://developers.google.com/search/docs/appearance/snippet" rel="noopener" target="_blank">Google 検索セントラル「検索結果のスニペットを管理する」</a></td></tr>
+        <tr><td data-label="分類">データベース</td><td data-label="対象">MySQL の VARCHAR(M)<br><a class="sub-link" href="chars-255.html">255字のページ</a></td><td class="num" data-label="上限">M＝0〜65,535</td><td data-label="単位・数え方">M は文字数。ただし1行の合計は65,535バイトまで</td><td data-label="出典"><a href="https://dev.mysql.com/doc/refman/8.4/en/string-type-syntax.html" rel="noopener" target="_blank">MySQL 8.4 Reference Manual「String Data Type Syntax」</a></td></tr>
+        <tr><td data-label="分類">データベース</td><td data-label="対象">MySQL の TEXT 型<br><a class="sub-link" href="chars-65535.html">65,535字のページ</a></td><td class="num" data-label="上限">65,535</td><td data-label="単位・数え方">バイト</td><td data-label="出典"><a href="https://dev.mysql.com/doc/refman/8.4/en/storage-requirements.html" rel="noopener" target="_blank">MySQL 8.4 Reference Manual「Data Type Storage Requirements」</a></td></tr>
+        <tr><td data-label="分類">データベース</td><td data-label="対象">Oracle の VARCHAR2<br><a class="sub-link" href="chars-4000.html">4,000字のページ</a></td><td class="num" data-label="上限">4,000</td><td data-label="単位・数え方">バイト（MAX_STRING_SIZE = EXTENDED なら32,767）</td><td data-label="出典"><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/refrn/datatype-limits.html" rel="noopener" target="_blank">Oracle Database 19c Reference「Datatype Limits」</a></td></tr>
+        <tr><td data-label="分類">データベース</td><td data-label="対象">SQL Server の varchar(n)<br><a class="sub-link" href="chars-8000.html">8,000字のページ</a></td><td class="num" data-label="上限">n＝1〜8,000</td><td data-label="単位・数え方">n はバイト数</td><td data-label="出典"><a href="https://learn.microsoft.com/en-us/sql/t-sql/data-types/char-and-varchar-transact-sql" rel="noopener" target="_blank">Microsoft Learn「char and varchar (Transact-SQL)」</a></td></tr>
+        <tr><td data-label="分類">データベース</td><td data-label="対象">SQL Server の nvarchar(n)<br><a class="sub-link" href="chars-8000.html">8,000字のページ</a></td><td class="num" data-label="上限">n＝1〜4,000</td><td data-label="単位・数え方">n は2バイト単位（サロゲートペア文字は1字で2単位）</td><td data-label="出典"><a href="https://learn.microsoft.com/en-us/sql/t-sql/data-types/nchar-and-nvarchar-transact-sql" rel="noopener" target="_blank">Microsoft Learn「nchar and nvarchar (Transact-SQL)」</a></td></tr>
+        <tr><td data-label="分類">ソフト・OS</td><td data-label="対象">Excel の1セル<br><a class="sub-link" href="chars-32767.html">32,767字のページ</a></td><td class="num" data-label="上限">32,767</td><td data-label="単位・数え方">文字</td><td data-label="出典"><a href="https://support.microsoft.com/en-us/office/1672b34d-7043-467e-8e27-269d656771c3" rel="noopener" target="_blank">Microsoft サポート「Excel の仕様と制限」</a></td></tr>
+        <tr><td data-label="分類">ソフト・OS</td><td data-label="対象">Linux（ext4）のファイル名<br><a class="sub-link" href="chars-255.html">255字のページ</a></td><td class="num" data-label="上限">255</td><td data-label="単位・数え方">バイト（UTF-8 の日本語なら85字）</td><td data-label="出典"><a href="https://docs.kernel.org/filesystems/ext4/directory.html" rel="noopener" target="_blank">Linux Kernel Documentation「ext4 Directory Entries」</a></td></tr>
+        <tr><td data-label="分類">ソフト・OS</td><td data-label="対象">Windows（NTFS）のファイル名<br><a class="sub-link" href="chars-255.html">255字のページ</a></td><td class="num" data-label="上限">255</td><td data-label="単位・数え方">文字（UTF-16の単位。パスの1要素あたり）</td><td data-label="出典"><a href="https://devblogs.microsoft.com/oldnewthing/20250611-00/?p=111262" rel="noopener" target="_blank">Microsoft The Old New Thing（2025年6月11日）</a></td></tr>
       </tbody>
     </table></div>
+    <!-- LIMITS:END -->
+    <p class="note">※上限は予告なく変わることがあります。投稿や設計の前には、表の出典のページと実際の入力画面でも確認してください。</p>
+  </div>
+
+  <div class="doc-panel">
 
     <h2>Xの文字数の数え方に注意</h2>
-    <p>Xの「280文字」は、文字ごとの<b>重み付け</b>で数えた値です。公式の文字数カウント仕様では、次のように扱われます。</p>
+    <p>Xの「280文字」は、文字ごとの<b>重み付け</b>で数えた値です。<a href="https://docs.x.com/fundamentals/counting-characters" rel="noopener" target="_blank">公式の文字数カウント仕様</a>では、次のように扱われます。</p>
     <ul>
       <li><b>英数字や一般的な記号</b>：1文字＝1</li>
       <li><b>日本語・中国語・韓国語の文字</b>：1文字＝2</li>
       <li><b>絵文字</b>：種類にかかわらず1つ＝2</li>
       <li><b>URL</b>：長さにかかわらず1つ＝23</li>
+      <li><b>正規化</b>：数える前に Unicode の NFC に正規化する（「か」＋濁点の2文字で書かれた「が」も1文字になる）</li>
     </ul>
     <p>たとえば日本語100文字とURL1つの投稿は、100×2＋23＝223となり、280以内に収まります。モジツールで「用途」に「X（旧Twitter）」を選ぶと、この重み付けで計算した値で上限までの残りを表示します。日本語だけの投稿なら、<b>140文字程度が目安</b>です。</p>
 
@@ -205,7 +244,7 @@
     </ul>
     <a class="cta" href="index.html">文字数をカウントする →</a>
     <h2>あわせて読みたい</h2>
-    <ul><li><a href="guide.html">解説記事 一覧</a></li><li><a href="guide-bytes.html">全角・半角・バイト数の違い</a></li><li><a href="guide-test-chars.html">サロゲートペア・機種依存文字とは</a></li></ul>
+    <ul><li><a href="chars.html">文字数別の目安とテスト用文字列</a>（140・280・500・2,200字など）</li><li><a href="guide.html">解説記事 一覧</a></li><li><a href="guide-bytes.html">全角・半角・バイト数の違い</a></li><li><a href="guide-test-chars.html">サロゲートペア・機種依存文字とは</a></li></ul>
   </div>
 
   <footer class="site-footer">

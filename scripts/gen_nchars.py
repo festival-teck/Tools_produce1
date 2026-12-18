@@ -7,13 +7,19 @@
 - 換算表の数値（バイト数・原稿用紙換算など）はこのスクリプトで計算して埋め込む。
 - テスト用文字列（N-1 / N / N+1）はページ側の JavaScript で生成し、
   その場で数えた文字数・バイト数を表示する（Pythonの計算値と一致するかをテストで確認できる）。
-- sitemap.xml は chars 系のURLだけを入れ替え、ほかのURLはそのまま残す。
+- sitemap.xml は chars 系のURLだけを入れ替え、ほかのURLはそのまま残す（NOINDEX のページは入れない）。
+- guide-limits.html の早見表（<!-- LIMITS:START --> 〜 <!-- LIMITS:END -->）を limits_data.py から作り直す。
+- AdSense のコードは検索に出すページだけに入れる（NOINDEX のページには入れない）。
 """
 
 import html
 import math
 import os
 import re
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from limits_data import CHECKED, LIMITS, SOURCES  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE_URL = "https://moji.labfond.com/"
@@ -21,8 +27,12 @@ BASE_URL = "https://moji.labfond.com/"
 LENGTHS = [100, 120, 140, 160, 255, 256, 280, 400, 500, 1000, 1024,
            2000, 2200, 3000, 4000, 8000, 10000, 32767, 65535]
 
-# 各文字数の解説。仕様値は2026年12月時点の公開情報にもとづく目安（公開前に要確認）。
-# summary は一覧ページ用の一行説明、notes はページ本文（段落のリスト、HTML可）。
+# 各文字数の解説。仕様値は limits_data.CHECKED の日付に公式資料で確認したもの。
+# summary は一覧ページ用の一行説明、notes はページ本文（段落のリスト、HTML可）、
+# sources はページ末尾に出す出典（limits_data.SOURCES のキー）。
+# NOINDEX に入れたページは、固有の解説が薄いため検索に出さない（noindex・広告なし・sitemap外）。
+NOINDEX = {100, 256, 1000, 3000}
+
 INFO = {
     100: {
         "summary": "短い自己PR・アンケートの自由記述・商品の一言説明など",
@@ -30,66 +40,80 @@ INFO = {
             "アンケートの自由記述や、短い自己PR・商品の一言説明などでよく見かける長さです。",
             "400字詰め原稿用紙の4分の1にあたります。",
         ],
+        "sources": [],
     },
     120: {
         "summary": "検索結果の説明文（meta description）の目安としてよく挙がる長さ",
         "notes": [
-            "Google検索結果に出る説明文（meta description）は、日本語では「120字前後まで」が目安として挙げられることがよくあります。ただし、これはGoogleが公式に定めた上限ではなく、表示される長さは端末や検索語によって変わります。",
+            "Google検索の結果に出る説明文（meta description）は、日本語では「120字前後まで」が目安としてよく挙げられます。ただし Google の公式ドキュメントでは、<b>説明文の長さに上限はなく、検索結果では端末の幅に合わせて必要に応じて省略される</b>とされています。120字は Google が決めた数字ではなく、「省略されにくい長さ」の経験的な目安です。",
+            "省略される位置は端末や検索語によって変わるため、大事な言葉は前半に置くのが安全です。",
             "エントリーシートや応募フォームの短い設問でも見かける長さです。",
         ],
+        "sources": ["google_snippet"],
     },
     140: {
         "summary": "旧Twitterの上限。今のXでは全角だけなら140字が目安",
         "notes": [
             "旧Twitterの投稿の上限として知られた長さです。",
             "現在のX（旧Twitter）は上限を280とし、日本語などの全角文字を1字=2として数えます。そのため、<b>全角だけの文章なら140字が上限の目安</b>になります（半角英数字は1字=1、URLは長さにかかわらず23として数えます）。",
+            "Xの公式ドキュメントでは、絵文字は肌の色の違いや家族の組み合わせ（👨‍👩‍👧 など、複数の文字をつないだもの）でも<b>1つ2</b>と数え、文字は Unicode の正規化（NFC）をしてから数えるとされています。そのため、見た目の文字数・JavaScript の length・Xの数え方は、それぞれ違う値になることがあります。",
         ],
+        "sources": ["x"],
     },
     160: {
         "summary": "SMS 1通の長さ（半角英数字のみの場合）",
         "notes": [
-            "SMS（ショートメッセージ）は、国際規格では1通あたり<b>半角英数字（GSM 7ビット文字）で160字</b>、日本語などを含む場合（UCS-2）は<b>70字</b>です。",
-            "日本の携帯電話会社のSMSでは、全角670字程度まで送れるように拡張されている場合があります。上限は事業者や送信方法（法人向けSMS配信サービスなど）によって異なるため、利用するサービスの仕様を確認してください。",
+            "SMS（ショートメッセージ）の1通は、半角英数字だけなら<b>160字</b>、日本語を含むと<b>70字</b>です。1通に入るデータ量は同じで、半角英数字は1字7ビット（160字×7ビット＝1,120ビット）、日本語を含むときは1字2バイト（70字×2バイト＝140バイト＝1,120ビット）で送るため、字数が変わります。",
+            "それより長いSMSは、複数の通をつなげて送ります。つなぐための情報を各通に入れる分、1通に入る字数は全角67字・半角153字に減ります。ドコモの「最大670字（半角英数字のみなら1,530字）」は、67字×10通・153字×10通にあたります（ドコモの説明では、71〜670字のSMSは1回の送信で2〜10通分になります）。",
+            "古い機種などでは全角70字までしか入力できない場合があるため、相手の環境が分からない連絡では70字以内に収めると確実です。",
         ],
+        "sources": ["docomo_sms"],
     },
     255: {
         "summary": "VARCHAR(255)・ファイル名の上限など、1バイトで表せる最大値",
         "notes": [
             "255は1バイト（8ビット）で表せる最大の数（2<sup>8</sup>−1）で、システムの上限によく使われます。",
-            "<b>データベースの VARCHAR(255)</b>：MySQL の VARCHAR(n) の n は<b>文字数</b>です。MySQL 5.0.3より前は VARCHAR の上限が255だったため、その名残で VARCHAR(255) がよく使われるとも言われます。値の長さを記録する領域は、列の最大バイト数が255以下なら1バイト、超えると2バイトになります。utf8mb4 では1文字が最大4バイトなので、VARCHAR(255) は最大1,020バイトになり、長さの記録には2バイト使われます。",
-            "<b>ファイル名の上限</b>：Linux の ext4 ではファイル名は255<b>バイト</b>までなので、UTF-8の日本語（1字3バイト）だと85字が上限です。Windows（NTFS）では255文字（UTF-16の単位）までです。",
+            "<b>データベースの VARCHAR(255)</b>：MySQL の VARCHAR(M) の M は<b>文字数</b>です。値の長さを記録する領域は、値が255バイト以下なら1バイト、それを超えうる列では2バイトになります。utf8mb4 では1文字が最大4バイトなので、VARCHAR(255) は最大1,020バイトになり、長さの記録には2バイト使われます。",
+            "<b>ファイル名の上限</b>：Linux の ext4 ではファイル名は255<b>バイト</b>までなので、UTF-8の日本語（1字3バイト）だと85字が上限です。Windows（NTFS）では、パスの1要素（ファイル名やフォルダ名）が255文字（UTF-16の単位）までです。",
         ],
         "test_note": "VARCHAR(255) の列や、255字上限の入力欄の境界値テストには、254・255・256字の文字列を使います。全角の「あ」を使うと、文字数の上限とバイト数の上限のどちらで判定しているかも確かめられます。",
+        "sources": ["mysql_string", "mysql_storage", "ext4", "ntfs"],
     },
     256: {
         "summary": "2の8乗。255との境界（1つずれ）のテストに",
         "notes": [
             "256は2<sup>8</sup>で、メモリやバッファの大きさとしてよく使われる数です。",
-            "<b>VARCHAR(255) との境界</b>：VARCHAR(255) の列に256字を入れようとすると、MySQL の strict モード（5.7以降の既定）ではエラーになり、strict モードでない場合は255字に切り詰められて警告が出ます。上限ちょうど（255）と1つ超え（256）の両方を試すのが、境界値テストの基本です。",
+            "<b>VARCHAR(255) との境界</b>：VARCHAR(255) の列に256字を入れようとすると、MySQL の strict モード（既定で有効）ではエラーになり、strict モードでない場合は255字に切り詰められて警告が出ます。上限ちょうど（255）と1つ超え（256）の両方を試すのが、境界値テストの基本です。",
             "上限を「255」と「256」のどちらで実装しているかは、仕様書と実装でずれやすいポイントです。",
         ],
+        "sources": ["mysql_sqlmode"],
     },
     280: {
         "summary": "X（旧Twitter）の投稿の上限",
         "notes": [
             "X（旧Twitter）の通常の投稿の上限は280です。ただし、日本語などの全角文字・絵文字は1字=2、URLは長さにかかわらず23として数えます。",
-            "半角英数字だけなら280字、全角だけなら140字が上限の目安です。有料プランでは長い投稿ができる場合があります。",
+            "たとえば「日本語100字＋URL1つ」なら100×2＋23＝223、「半角英数字200字＋絵文字3つ」なら200＋3×2＝206です。半角英数字だけなら280字、全角だけなら140字が上限の目安になります。",
+            "有料プランでは長い投稿ができる場合があります。",
         ],
+        "sources": ["x"],
     },
     400: {
         "summary": "原稿用紙1枚分。エントリーシートの定番",
         "notes": [
             "400字詰め原稿用紙1枚分です（20字×20行）。",
             "エントリーシートの志望動機・自己PRや、小論文の課題などでよく指定される長さです。「400字以内」と指定されたときは、8〜9割以上（320〜360字程度）を目安にする、という考え方がよく紹介されます。",
+            "原稿用紙に手で書く場合は、段落の初めの1マスや、改行したあとの行末の空きマスも用紙を使います。そのため、文字数が400字以下でも、段落が多いと1枚に収まらないことがあります。",
         ],
+        "sources": [],
     },
     500: {
         "summary": "Threadsの投稿上限、LINE公式アカウントの吹き出し1つ分など",
         "notes": [
-            "Threads の投稿の上限は500字です。",
-            "LINE公式アカウントのメッセージは、1つの吹き出しに500字まで入れられます。",
+            "<b>Threads</b> の投稿の上限は500です。Threads API のドキュメントでは、<b>絵文字は UTF-8 のバイト数で数える</b>とされています。たとえば 😀 は UTF-8 で4バイトなので、この数え方では1つで4を使います。絵文字の多い投稿は、見た目の字数より早く上限に届くことがあります。",
+            "<b>LINE公式アカウント</b>のテキストメッセージは、吹き出し1つに500字まで入れられます。",
             "原稿用紙1枚と4分の1にあたります。",
         ],
+        "sources": ["threads_api", "line"],
     },
     1000: {
         "summary": "原稿用紙2.5枚分。レポート・小論文の目安",
@@ -97,6 +121,7 @@ INFO = {
             "400字詰め原稿用紙2.5枚分です。",
             "大学のレポートや小論文、ブログの短めの記事などでよく指定される長さです。",
         ],
+        "sources": [],
     },
     1024: {
         "summary": "2の10乗。半角なら1KiB",
@@ -104,20 +129,23 @@ INFO = {
             "1024は2<sup>10</sup>で、1KiB（キビバイト）のバイト数です。",
             "半角英数字1024字はUTF-8で1,024バイト（1KiB）ですが、全角1024字は3,072バイト（3KiB）になります。「1KBまで」のような上限が文字数なのかバイト数なのかで、入る日本語の量が3倍違う点に注意が必要です。",
         ],
+        "sources": [],
     },
     2000: {
         "summary": "Discordのメッセージ上限。原稿用紙5枚分",
         "notes": [
-            "Discord の1メッセージの上限は2,000字です（有料プランのNitroでは4,000字）。",
+            "Discord の1メッセージの上限は2,000字です（有料プランの Nitro では4,000字。Nitro Basic は2,000字のまま）。",
             "400字詰め原稿用紙5枚分にあたります。",
         ],
+        "sources": ["discord"],
     },
     2200: {
         "summary": "Instagramのキャプションの上限",
         "notes": [
             "Instagram の投稿のキャプション（本文）の上限は2,200字です。",
-            "ハッシュタグもキャプションの文字数に含まれます。",
+            "Instagram API のドキュメントでは、キャプションは「最大2,200字・ハッシュタグ30個・@タグ20個」とされています。ハッシュタグや @メンションもキャプションの一部なので、2,200字に含まれます。",
         ],
+        "sources": ["instagram"],
     },
     3000: {
         "summary": "LinkedInの投稿上限。SEO記事の目安としてもよく挙がる長さ",
@@ -126,6 +154,7 @@ INFO = {
             "SEO記事の本文の目安として「3,000字」が挙げられることもありますが、検索順位と文字数に決まった関係があるわけではありません。",
             "原稿用紙7.5枚分にあたります。",
         ],
+        "sources": ["linkedin"],
     },
     4000: {
         "summary": "Oracle の VARCHAR2 の上限（4,000バイト）",
@@ -135,6 +164,7 @@ INFO = {
             "このほか、Discord の有料プラン（Nitro）のメッセージ上限も4,000字です。",
         ],
         "test_note": "VARCHAR2(4000) の列のテストでは、半角3,999・4,000・4,001字に加えて、全角（3バイト文字）で4,000バイトを超える長さ（全角1,334字以上）も試しておくと、バイト数の上限による切り捨てやエラーを確認できます。",
+        "sources": ["oracle_limits", "oracle_mss", "discord"],
     },
     8000: {
         "summary": "SQL Server の varchar(n) の上限（8,000バイト）",
@@ -144,29 +174,33 @@ INFO = {
             "SQL Server 2019以降のUTF-8照合順序を使う varchar では、全角（1字3バイト）だと約2,666字までになります。",
         ],
         "test_note": "varchar(8000) / nvarchar(4000) の列のテストでは、上限ちょうどと1つ超えに加えて、全角文字やサロゲートペア文字を含む文字列で、バイト数（または2バイト単位）の上限で切られないかを確認します。",
+        "sources": ["mssql_varchar", "mssql_nvarchar"],
     },
     10000: {
-        "summary": "長文入力のテストに。原稿用紙25枚分",
+        "summary": "Threadsの添付テキストの上限。長文入力のテストに",
         "notes": [
-            "400字詰め原稿用紙25枚分です。",
-            "入力欄に長い文章を貼り付けたときの表示崩れや動作の重さ、保存できるかどうかを確認する長文テストによく使われる長さです。",
+            "<b>Threads</b> では2025年9月から、投稿に最大<b>10,000字</b>の長文テキストを添付できるようになりました（投稿本文そのものの上限は500のまま）。",
+            "400字詰め原稿用紙25枚分です。入力欄に長い文章を貼り付けたときの表示崩れや動作の重さ、保存できるかどうかを確認する長文テストにもよく使われる長さです。",
         ],
+        "sources": ["threads_attach"],
     },
     32767: {
         "summary": "Excel の1セルに入る最大文字数",
         "notes": [
-            "<b>Excel の1つのセルに入る文字数の上限は32,767字</b>です（2<sup>15</sup>−1）。CSVを Excel で開いたとき、これを超える長さのデータは途中で切れたり、別のセルに分かれたりすることがあります。",
+            "<b>Excel の1つのセルに入る文字数の上限は32,767字</b>です（2<sup>15</sup>−1）。同じ仕様表では、1セル内の改行は253個までとされています。長い文章をセルに貼るときは、文字数と改行の数の両方に上限があります。",
             "Oracle Database の VARCHAR2 を拡張設定（MAX_STRING_SIZE = EXTENDED）にしたときの上限も32,767バイトです。",
         ],
+        "sources": ["excel", "oracle_limits"],
     },
     65535: {
         "summary": "MySQL の TEXT 型の上限（65,535バイト）",
         "notes": [
             "65535は2<sup>16</sup>−1で、2バイトで表せる最大の数です。",
             "<b>MySQL の TEXT 型</b>は最大<b>65,535バイト</b>です。上限は文字数ではなくバイト数なので、utf8mb4 で全角（1字3バイト）だと<b>約21,845字</b>、絵文字など4バイト文字だけなら16,383字までしか入りません。これより長いデータには MEDIUMTEXT（約16MB）や LONGTEXT（約4GB）を使います。",
-            "また MySQL では、1行に含められる列の合計サイズも65,535バイトまで（TEXT・BLOB 型の列は除く）という制限があります。",
+            "また MySQL では、1行に含められる列の合計サイズも65,535バイトまでという制限があります（TEXT・BLOB 型の列は、中身ではなく数バイト分だけが数えられます）。",
         ],
         "test_note": "TEXT 型の列のテストでは、半角65,535字（=65,535バイト）がちょうど入るか、全角で65,535バイトを超える長さ（全角21,846字以上）がエラーや切り捨てになるかを確認します。",
+        "sources": ["mysql_storage", "mysql_string"],
     },
 }
 
@@ -180,6 +214,8 @@ HEAD_COMMON = """<meta name="viewport" content="width=device-width, initial-scal
   gtag('config', 'G-V8JH33MYT1');
   gtag('config', 'G-GK0SS0BLJ9');
 </script>"""
+
+ADSENSE = """<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8669900012623128" crossorigin="anonymous"></script>"""
 
 REDIRECT = """<script>
   if (location.hostname.endsWith("github.io")) {
@@ -267,6 +303,9 @@ STYLE = """<style>
   .card-list a { font-weight: 700; text-decoration: none; }
   .card-list a:hover { text-decoration: underline; }
   .card-list p { margin: 2px 0 0; font-size: 0.84rem; color: var(--text-sub); line-height: 1.7; }
+  .src-h { font-size: 0.8rem; color: var(--text-sub); margin: 14px 0 4px; font-weight: 700; }
+  .src-list { margin: 0 0 8px; padding-left: 1.2em; }
+  .src-list li { font-size: 0.78rem !important; line-height: 1.6 !important; }
   .toast {
     position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
     background: var(--text); color: var(--bg); padding: 10px 18px; border-radius: 999px; font-size: 0.85rem; font-weight: 600;
@@ -283,6 +322,7 @@ FOOTER = """  <footer class="site-footer">
       <a href="chars.html">文字数別</a>
       <a href="faq.html">よくある質問</a>
       <a href="about.html">運営者情報</a>
+      <a href="https://labfond.com/">labfondのほかのサイト</a>
       <a href="privacy.html">プライバシーポリシー</a>
       <a href="contact.html">お問い合わせ</a>
     </nav>
@@ -360,7 +400,7 @@ def compute(n):
     }
 
 
-def page_head(title, desc, canonical):
+def page_head(title, desc, canonical, noindex=False):
     return f"""<!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -370,12 +410,13 @@ def page_head(title, desc, canonical):
 {HEAD_COMMON}
 <title>{html.escape(title)}</title>
 <meta name="description" content="{html.escape(desc)}">
-<link rel="manifest" href="./manifest.json">
+{ROBOTS_NOINDEX if noindex else ""}<link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#3b6ef6">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/favicon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 {STYLE}
+{"" if noindex else ADSENSE}
 </head>
 <body>
 <div class="wrap">
@@ -383,6 +424,20 @@ def page_head(title, desc, canonical):
     <a class="site-brand" href="index.html">モジツール</a>
   </header>
 """
+
+
+ROBOTS_NOINDEX = '<meta name="robots" content="noindex, follow">\n'
+
+
+def sources_html(keys):
+    """出典の一覧（確認日つき）。"""
+    if not keys:
+        return ""
+    items = "".join(
+        f'<li><a href="{html.escape(SOURCES[k][1])}" rel="noopener" target="_blank">{html.escape(SOURCES[k][0])}</a></li>'
+        for k in keys)
+    return (f'    <h3 class="src-h">出典（{CHECKED}に確認）</h3>\n'
+            f'    <ul class="src-list">{items}</ul>\n')
 
 
 def len_chips(current=None):
@@ -439,7 +494,7 @@ def build_page(n):
   <div class="doc-panel">
     <h2>{fmt(n)}文字はどんな長さ？</h2>
 {notes}
-    <p class="note">※サービスや製品の仕様値は、2026年12月時点の公開情報にもとづく目安です。変更されることがあるため、最新の情報は各公式サイトでご確認ください。</p>
+{sources_html(info.get("sources", []))}    <p class="note">※仕様値は{CHECKED}時点で公式の資料を確認したものです。変更されることがあるため、利用前に各公式サイトでもご確認ください。主要サービスの上限は<a href="guide-limits.html#hayami">文字数上限の早見表</a>にまとめています。</p>
   </div>
 
   <div class="doc-panel">
@@ -479,7 +534,7 @@ def build_page(n):
 </body>
 </html>
 """
-    return page_head(title, desc, f"{BASE_URL}chars-{n}.html") + body
+    return page_head(title, desc, f"{BASE_URL}chars-{n}.html", noindex=(n in NOINDEX)) + body
 
 
 def build_index():
@@ -504,7 +559,7 @@ def build_index():
     <ul class="card-list">
 {cards}
     </ul>
-    <p class="note">※サービスや製品の仕様値は、2026年12月時点の公開情報にもとづく目安です。最新の情報は各公式サイトでご確認ください。</p>
+    <p class="note">※仕様値は{CHECKED}時点で公式の資料を確認したものです。主要サービスの上限は<a href="guide-limits.html#hayami">文字数上限の早見表</a>にまとめています。</p>
     <a class="cta" href="index.html">文字数カウントへ</a>
     <a class="cta sub" href="index.html#testData">好きな文字数でテストデータを作る</a>
   </div>
@@ -527,7 +582,7 @@ def update_sitemap():
     # 既存の chars 系URLを取り除いてから入れ直す
     xml = re.sub(r"\s*<url>\s*<loc>https://moji\.labfond\.com/chars(?:-\d+)?\.html</loc>.*?</url>",
                  "", xml, flags=re.S)
-    entries = [("chars.html", "0.7")] + [(f"chars-{n}.html", "0.6") for n in LENGTHS]
+    entries = [("chars.html", "0.7")] + [(f"chars-{n}.html", "0.6") for n in LENGTHS if n not in NOINDEX]
     block = "".join(
         f"\n  <url>\n    <loc>{BASE_URL}{p}</loc>\n    <changefreq>monthly</changefreq>\n    <priority>{pr}</priority>\n  </url>"
         for p, pr in entries
@@ -537,14 +592,46 @@ def update_sitemap():
         f.write(xml)
 
 
+def build_limits_table():
+    """guide-limits.html の早見表（表の部分）。"""
+    rows = []
+    for cat, target, limit, unit, src, page in LIMITS:
+        name, url = SOURCES[src]
+        page_link = f'<br><a class="sub-link" href="chars-{page}.html">{fmt(page)}字のページ</a>' if page else ""
+        rows.append(
+            f'        <tr><td data-label="分類">{html.escape(cat)}</td><td data-label="対象">{html.escape(target)}{page_link}</td>'
+            f'<td class="num" data-label="上限">{html.escape(limit)}</td><td data-label="単位・数え方">{html.escape(unit)}</td>'
+            f'<td data-label="出典"><a href="{html.escape(url)}" rel="noopener" target="_blank">{html.escape(name)}</a></td></tr>')
+    return ("<!-- LIMITS:START -->\n"
+            f'    <p class="checked">確認日：<b>{CHECKED}</b>（すべて公式の資料で確認。確認できなかったものは載せていません）</p>\n'
+            '    <div class="tbl-wrap"><table class="limits">\n'
+            '      <thead><tr><th>分類</th><th>対象</th><th>上限</th><th>単位・数え方</th><th>出典</th></tr></thead>\n'
+            '      <tbody>\n' + "\n".join(rows) + '\n      </tbody>\n    </table></div>\n'
+            "    <!-- LIMITS:END -->")
+
+
+def update_limits_page():
+    path = os.path.join(ROOT, "guide-limits.html")
+    with open(path, encoding="utf-8") as f:
+        doc = f.read()
+    new, k = re.subn(r"<!-- LIMITS:START -->.*?<!-- LIMITS:END -->", lambda m: build_limits_table(), doc, flags=re.S)
+    assert k == 1, "guide-limits.html に LIMITS マーカーがありません"
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(new)
+
+
 def main():
     assert set(LENGTHS) == set(INFO), "LENGTHS と INFO のキーが一致しません"
+    for n in LENGTHS:
+        for k in INFO[n].get("sources", []):
+            assert k in SOURCES, f"{n}: 出典キー {k} が SOURCES にありません"
     with open(os.path.join(ROOT, "chars.html"), "w", encoding="utf-8") as f:
         f.write(build_index())
     for n in LENGTHS:
         with open(os.path.join(ROOT, f"chars-{n}.html"), "w", encoding="utf-8") as f:
             f.write(build_page(n))
     update_sitemap()
+    update_limits_page()
     print(f"generated chars.html + {len(LENGTHS)} pages, sitemap updated")
 
 

@@ -105,6 +105,9 @@
   .card-list a { font-weight: 700; text-decoration: none; }
   .card-list a:hover { text-decoration: underline; }
   .card-list p { margin: 2px 0 0; font-size: 0.84rem; color: var(--text-sub); line-height: 1.7; }
+  .src-h { font-size: 0.8rem; color: var(--text-sub); margin: 14px 0 4px; font-weight: 700; }
+  .src-list { margin: 0 0 8px; padding-left: 1.2em; }
+  .src-list li { font-size: 0.78rem !important; line-height: 1.6 !important; }
   .toast {
     position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
     background: var(--text); color: var(--bg); padding: 10px 18px; border-radius: 999px; font-size: 0.85rem; font-weight: 600;
@@ -125,10 +128,12 @@
 
   <div class="doc-panel">
     <h2>500文字はどんな長さ？</h2>
-    <p>Threads の投稿の上限は500字です。</p>
-    <p>LINE公式アカウントのメッセージは、1つの吹き出しに500字まで入れられます。</p>
+    <p><b>Threads</b> の投稿の上限は500です。Threads API のドキュメントでは、<b>絵文字は UTF-8 のバイト数で数える</b>とされています。たとえば 😀 は UTF-8 で4バイトなので、この数え方では1つで4を使います。絵文字の多い投稿は、見た目の字数より早く上限に届くことがあります。</p>
+    <p><b>LINE公式アカウント</b>のテキストメッセージは、吹き出し1つに500字まで入れられます。</p>
     <p>原稿用紙1枚と4分の1にあたります。</p>
-    <p class="note">※サービスや製品の仕様値は、2026年12月時点の公開情報にもとづく目安です。変更されることがあるため、最新の情報は各公式サイトでご確認ください。</p>
+    <h3 class="src-h">出典（2026年12月19日に確認）</h3>
+    <ul class="src-list"><li><a href="https://developers.facebook.com/documentation/threads/posts" rel="noopener" target="_blank">Threads API「Posts」（Meta for Developers）</a></li><li><a href="https://www.lycbiz.com/jp/manual/OfficialAccountManager/broadcast-formats/" rel="noopener" target="_blank">LINEヤフー for Business「メッセージ配信の形式」</a></li></ul>
+    <p class="note">※仕様値は2026年12月19日時点で公式の資料を確認したものです。変更されることがあるため、利用前に各公式サイトでもご確認ください。主要サービスの上限は<a href="guide-limits.html#hayami">文字数上限の早見表</a>にまとめています。</p>
   </div>
 
   <div class="doc-panel">

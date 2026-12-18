@@ -1441,10 +1441,41 @@ function showToast(message, variant) {
 
 // X（旧Twitter）の文字数カウント（公式 twitter-text の設定 v3 に準拠した簡易版）
 // 英数字など一部の範囲は1、それ以外（日本語など）は2、絵文字は1つ2、URLは1つ23として数える。
+// URL は「http(s):// で始まるもの」と「スキームなしのドメイン（example.com など）」を数える。
+// twitter-text と同じく、スキームなしで国別ドメイン（.jp など）の場合はパスがあるときだけ URL とみなす。
+// URL に使えない文字（日本語など）が来たら、そこで URL は終わる。
 const X_WEIGHT1_RANGES = [[0, 4351], [8192, 8205], [8208, 8223], [8242, 8247]];
+const X_GTLDS = 'com|net|org|info|biz|edu|gov|mil|int|xyz|online|site|shop|store|blog|app|dev|page|tech|cloud|link|club|live|news|media|mobi|name|pro|asia|tokyo|nagoya|osaka|yokohama';
+const X_URL_RE = new RegExp(
+  '(?<![A-Za-z0-9@＠$#＃.\\-_/])' +
+  '(?:(https?:\\/\\/)(?:[A-Za-z0-9\\-._~%!$&\'()*+,;=:@]+)' +
+  '|((?:[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\\.)+([A-Za-z]{2,})))' +
+  '((?:\\/[A-Za-z0-9\\-._~%!$&\'()*+,;=:@\\/?#\\[\\]]*)?)',
+  'g'
+);
+function xIsUrl(m) {
+  const [, scheme, , tld, path] = m;
+  if (scheme) return true;
+  const t = tld.toLowerCase();
+  if (new RegExp('^(?:' + X_GTLDS + ')$').test(t)) return true;
+  // 国別ドメイン（2文字）はパスがあるときだけ
+  return t.length === 2 && path && path.length > 1;
+}
 function xWeightedLength(text) {
   let total = 0;
-  let s = text.normalize('NFC').replace(/https?:\/\/[^\s]+/gi, () => { total += 23; return ''; });
+  let s = text.normalize('NFC');
+  let out = '';
+  let last = 0;
+  for (const m of s.matchAll(X_URL_RE)) {
+    let url = m[0];
+    // 文末の句読点や閉じかっこは URL に含めない
+    const trimmed = url.replace(/[.,!?:;'")\]]+$/, '');
+    if (!xIsUrl(m)) continue;
+    out += s.slice(last, m.index);
+    total += 23;
+    last = m.index + trimmed.length;
+  }
+  s = out + s.slice(last);
   const graphemes = (typeof Intl !== 'undefined' && Intl.Segmenter)
     ? Array.from(new Intl.Segmenter('ja', { granularity: 'grapheme' }).segment(s), x => x.segment)
     : [...s];

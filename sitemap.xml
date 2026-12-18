@@ -56,11 +56,6 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://moji.labfond.com/chars-100.html</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
     <loc>https://moji.labfond.com/chars-120.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
@@ -81,11 +76,6 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://moji.labfond.com/chars-256.html</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
     <loc>https://moji.labfond.com/chars-280.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
@@ -101,11 +91,6 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://moji.labfond.com/chars-1000.html</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
     <loc>https://moji.labfond.com/chars-1024.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
@@ -117,11 +102,6 @@
   </url>
   <url>
     <loc>https://moji.labfond.com/chars-2200.html</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://moji.labfond.com/chars-3000.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>

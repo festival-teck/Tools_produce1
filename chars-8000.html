@@ -105,6 +105,9 @@
   .card-list a { font-weight: 700; text-decoration: none; }
   .card-list a:hover { text-decoration: underline; }
   .card-list p { margin: 2px 0 0; font-size: 0.84rem; color: var(--text-sub); line-height: 1.7; }
+  .src-h { font-size: 0.8rem; color: var(--text-sub); margin: 14px 0 4px; font-weight: 700; }
+  .src-list { margin: 0 0 8px; padding-left: 1.2em; }
+  .src-list li { font-size: 0.78rem !important; line-height: 1.6 !important; }
   .toast {
     position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
     background: var(--text); color: var(--bg); padding: 10px 18px; border-radius: 999px; font-size: 0.85rem; font-weight: 600;
@@ -128,7 +131,9 @@
     <p><b>SQL Server の varchar(n)・char(n)</b> は、n に指定できる最大値が<b>8,000</b>で、n は<b>バイト数</b>です。これを超える長さを入れたい場合は varchar(max) を使います。</p>
     <p>日本語を扱うことの多い <b>nvarchar(n)</b> は、n の最大値が<b>4,000</b>（2バイト単位）です。サロゲートペア文字（𠮷や絵文字）は1字で2単位を使います。</p>
     <p>SQL Server 2019以降のUTF-8照合順序を使う varchar では、全角（1字3バイト）だと約2,666字までになります。</p>
-    <p class="note">※サービスや製品の仕様値は、2026年12月時点の公開情報にもとづく目安です。変更されることがあるため、最新の情報は各公式サイトでご確認ください。</p>
+    <h3 class="src-h">出典（2026年12月19日に確認）</h3>
+    <ul class="src-list"><li><a href="https://learn.microsoft.com/en-us/sql/t-sql/data-types/char-and-varchar-transact-sql" rel="noopener" target="_blank">Microsoft Learn「char and varchar (Transact-SQL)」</a></li><li><a href="https://learn.microsoft.com/en-us/sql/t-sql/data-types/nchar-and-nvarchar-transact-sql" rel="noopener" target="_blank">Microsoft Learn「nchar and nvarchar (Transact-SQL)」</a></li></ul>
+    <p class="note">※仕様値は2026年12月19日時点で公式の資料を確認したものです。変更されることがあるため、利用前に各公式サイトでもご確認ください。主要サービスの上限は<a href="guide-limits.html#hayami">文字数上限の早見表</a>にまとめています。</p>
   </div>
 
   <div class="doc-panel">

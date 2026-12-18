@@ -105,6 +105,9 @@
   .card-list a { font-weight: 700; text-decoration: none; }
   .card-list a:hover { text-decoration: underline; }
   .card-list p { margin: 2px 0 0; font-size: 0.84rem; color: var(--text-sub); line-height: 1.7; }
+  .src-h { font-size: 0.8rem; color: var(--text-sub); margin: 14px 0 4px; font-weight: 700; }
+  .src-list { margin: 0 0 8px; padding-left: 1.2em; }
+  .src-list li { font-size: 0.78rem !important; line-height: 1.6 !important; }
   .toast {
     position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
     background: var(--text); color: var(--bg); padding: 10px 18px; border-radius: 999px; font-size: 0.85rem; font-weight: 600;
@@ -128,7 +131,9 @@
     <p><b>Oracle Database の VARCHAR2</b> は、標準設定（MAX_STRING_SIZE = STANDARD）では最大<b>4,000バイト</b>です（EXTENDED にすると32,767バイト）。</p>
     <p>長さの単位は既定ではバイト（NLS_LENGTH_SEMANTICS = BYTE）なので、文字コードが AL32UTF8 のデータベースでは、全角（1字3バイト）だと<b>約1,333字</b>しか入りません。VARCHAR2(4000 CHAR) と文字数で指定しても、4,000バイトの上限は変わりません。</p>
     <p>このほか、Discord の有料プラン（Nitro）のメッセージ上限も4,000字です。</p>
-    <p class="note">※サービスや製品の仕様値は、2026年12月時点の公開情報にもとづく目安です。変更されることがあるため、最新の情報は各公式サイトでご確認ください。</p>
+    <h3 class="src-h">出典（2026年12月19日に確認）</h3>
+    <ul class="src-list"><li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/refrn/datatype-limits.html" rel="noopener" target="_blank">Oracle Database 19c Reference「Datatype Limits」</a></li><li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/refrn/MAX_STRING_SIZE.html" rel="noopener" target="_blank">Oracle Database 19c Reference「MAX_STRING_SIZE」</a></li><li><a href="https://support.discord.com/hc/en-us/articles/33694251638295" rel="noopener" target="_blank">Discord ヘルプ「Discord Account Caps, Server Caps, and More」</a></li></ul>
+    <p class="note">※仕様値は2026年12月19日時点で公式の資料を確認したものです。変更されることがあるため、利用前に各公式サイトでもご確認ください。主要サービスの上限は<a href="guide-limits.html#hayami">文字数上限の早見表</a>にまとめています。</p>
   </div>
 
   <div class="doc-panel">

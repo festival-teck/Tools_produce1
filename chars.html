@@ -105,6 +105,9 @@
   .card-list a { font-weight: 700; text-decoration: none; }
   .card-list a:hover { text-decoration: underline; }
   .card-list p { margin: 2px 0 0; font-size: 0.84rem; color: var(--text-sub); line-height: 1.7; }
+  .src-h { font-size: 0.8rem; color: var(--text-sub); margin: 14px 0 4px; font-weight: 700; }
+  .src-list { margin: 0 0 8px; padding-left: 1.2em; }
+  .src-list li { font-size: 0.78rem !important; line-height: 1.6 !important; }
   .toast {
     position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
     background: var(--text); color: var(--bg); padding: 10px 18px; border-radius: 999px; font-size: 0.85rem; font-weight: 600;
@@ -147,11 +150,11 @@
       <li><a href="chars-3000.html">3,000文字</a><p>LinkedInの投稿上限。SEO記事の目安としてもよく挙がる長さ</p></li>
       <li><a href="chars-4000.html">4,000文字</a><p>Oracle の VARCHAR2 の上限（4,000バイト）</p></li>
       <li><a href="chars-8000.html">8,000文字</a><p>SQL Server の varchar(n) の上限（8,000バイト）</p></li>
-      <li><a href="chars-10000.html">10,000文字</a><p>長文入力のテストに。原稿用紙25枚分</p></li>
+      <li><a href="chars-10000.html">10,000文字</a><p>Threadsの添付テキストの上限。長文入力のテストに</p></li>
       <li><a href="chars-32767.html">32,767文字</a><p>Excel の1セルに入る最大文字数</p></li>
       <li><a href="chars-65535.html">65,535文字</a><p>MySQL の TEXT 型の上限（65,535バイト）</p></li>
     </ul>
-    <p class="note">※サービスや製品の仕様値は、2026年12月時点の公開情報にもとづく目安です。最新の情報は各公式サイトでご確認ください。</p>
+    <p class="note">※仕様値は2026年12月19日時点で公式の資料を確認したものです。主要サービスの上限は<a href="guide-limits.html#hayami">文字数上限の早見表</a>にまとめています。</p>
     <a class="cta" href="index.html">文字数カウントへ</a>
     <a class="cta sub" href="index.html#testData">好きな文字数でテストデータを作る</a>
   </div>
