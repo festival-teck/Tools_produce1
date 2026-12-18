@@ -549,6 +549,13 @@
   .proof-legend { font-size: 0.78rem; color: var(--text-sub); margin: 0 0 8px; }
   .proof-legend del { text-decoration-line: line-through; text-decoration-style: double; text-decoration-color: var(--danger); }
   .proof-legend ins { text-decoration: none; color: var(--danger); font-weight: 700; border-bottom: 1.5px solid var(--danger); }
+  .howto { margin-top: 40px; padding-top: 28px; border-top: 1px solid var(--border); }
+  .howto h2 { font-size: 1.05rem; margin: 0 0 10px; }
+  .howto p, .howto dd { font-size: 0.88rem; line-height: 1.85; }
+  .howto a { color: var(--accent); }
+  .howto-list { margin: 8px 0 12px; }
+  .howto-list dt { font-weight: 700; font-size: 0.88rem; margin-top: 10px; }
+  .howto-list dd { margin: 2px 0 0; color: var(--text); }
   .toast {
     position: fixed;
     left: 50%;
@@ -994,6 +1001,21 @@
       <p class="proof-legend"><span data-i18n="diff_legend_del">削除</span>：<del>二重の取り消し線</del>　<span data-i18n="diff_legend_ins">挿入</span>：<ins>∧ と赤字</ins></p>
       <div class="proof-view" id="diffProof"></div>
     </div>
+  </section>
+
+  <section class="howto" id="howto">
+    <h2>モジツールの数え方</h2>
+    <p>同じ文章でも、ツールによって文字数が違うことがあります。モジツールは、それぞれの数を次のように数えています。</p>
+    <dl class="howto-list">
+      <dt>文字数</dt><dd>Unicode のコードポイントの数です。𠮷や絵文字1つも1文字、改行も1文字です。ただし 👨‍👩‍👧 のように複数の文字をつないだ絵文字は、つないだ数だけ数えます（家族の絵文字は5）。</dd>
+      <dt>文字数(除空白)</dt><dd>半角・全角のスペース、タブ、改行を除いた数です。</dd>
+      <dt>単語数</dt><dd>スペースや改行で区切られたかたまりの数です。日本語の文はスペースで区切らないため、1文が1単語と数えられます。</dd>
+      <dt>行数</dt><dd>改行の数に1を足した数です。</dd>
+      <dt>バイト数(UTF-8)</dt><dd>半角英数字は1、ひらがな・カタカナ・漢字は3、絵文字や𠮷は4バイトです。</dd>
+      <dt>原稿用紙(400字換算)</dt><dd>文字数を400で割って切り上げた枚数です。手で書くときの段落の1字下げや、改行したあとの空きマスは含まないため、実際の原稿用紙の枚数より少なく出ることがあります。</dd>
+      <dt>Xの換算</dt><dd>「用途」で X を選ぶと、X 公式の数え方（日本語・絵文字は2、URL は長さにかかわらず23、数える前に NFC に正規化）で上限までの残りを表示し、超えた部分に赤い波線を引きます。</dd>
+    </dl>
+    <p>数え方の違いを実際の文字で確かめたいときは「<a href="guide-broken-count.html">家族の絵文字は何文字？ 文字数が数え方でずれる理由</a>」、SNS やデータベースの上限は「<a href="guide-limits.html">主要サービスの文字数上限 早見表</a>」、ちょうど N 文字のテスト用文字列は「<a href="chars.html">文字数別の目安とテスト用文字列</a>」をご覧ください。</p>
   </section>
 
   <footer class="site-footer">
