@@ -23,31 +23,38 @@
 <meta name="description" content="3,000文字はどのくらい？ LinkedInの投稿上限。SEO記事の目安としてもよく挙がる長さ。UTF-8のバイト数・原稿用紙換算と、3,000字ちょうど（前後±1字）のテスト用文字列をコピーできます。">
 <meta name="robots" content="noindex, follow">
 <link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#3b6ef6">
+<meta name="theme-color" content="#1b2233">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/favicon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>
   :root {
-    --bg: #f7f7f8;
+    --bg: #f6f6f4;
     --panel: #ffffff;
-    --border: #e2e2e6;
-    --text: #1a1a1e;
-    --text-sub: #6b6b74;
-    --accent: #3b6ef6;
-    --accent-soft: #eef2ff;
-    --danger: #e0503c;
-    --radius: 14px;
+    --border: #dcdcd6;
+    --text: #1b2233;
+    --text-sub: #555c6b;
+    --accent: #23427a;
+    --accent-soft: #eceef2;
+    --danger: #c0281f;
+    --masu: #a9472f;
+    --ink-btn: #1b2233;
+    --ink-btn-text: #ffffff;
+    --radius: 8px;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --bg: #17171a;
-      --panel: #201f23;
-      --border: #34333a;
-      --text: #f0f0f2;
-      --text-sub: #9b9aa3;
-      --accent: #6f93ff;
-      --accent-soft: #262a3f;
+      --bg: #14161b;
+      --panel: #1c1f26;
+      --border: #343844;
+      --text: #e8eaef;
+      --text-sub: #a2a8b5;
+      --accent: #9db8f0;
+      --accent-soft: #262a33;
+      --danger: #ff7a70;
+      --masu: #d98a70;
+      --ink-btn: #e8eaef;
+      --ink-btn-text: #14161b;
     }
   }
   * { box-sizing: border-box; }
@@ -92,15 +99,15 @@
   .ts-head b { color: var(--text); }
   .ts-preview { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.8rem; margin-top: 6px; overflow-wrap: anywhere; color: var(--text-sub); }
   .copy-btn {
-    font-family: inherit; font-size: 0.75rem; font-weight: 600; padding: 5px 12px; border-radius: 999px;
-    background: var(--accent-soft); border: 1px solid transparent; color: var(--accent); cursor: pointer; white-space: nowrap;
+    font-family: inherit; font-size: 0.75rem; font-weight: 600; padding: 5px 12px; border-radius: 6px;
+    background: var(--panel); border: 1px solid var(--text-sub); color: var(--text); cursor: pointer; white-space: nowrap;
   }
   .copy-btn:active { opacity: 0.7; }
-  .cta { display: inline-block; margin: 6px 8px 4px 0; padding: 10px 18px; border-radius: 999px; background: var(--accent); color: #fff !important; text-decoration: none; font-weight: 700; font-size: 0.88rem; }
-  .cta.sub { background: var(--accent-soft); color: var(--accent) !important; }
+  .cta { display: inline-block; margin: 6px 8px 4px 0; padding: 10px 18px; border-radius: 6px; background: var(--ink-btn); color: var(--ink-btn-text) !important; text-decoration: none; font-weight: 700; font-size: 0.88rem; }
+  .cta.sub { background: transparent; border: 1px solid var(--text-sub); color: var(--text) !important; }
   .len-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 4px 0 0; list-style: none; }
-  .len-chips a { display: inline-block; font-size: 0.8rem; font-weight: 600; padding: 5px 11px; border-radius: 999px; background: var(--bg); border: 1px solid var(--border); text-decoration: none; }
-  .len-chips a[aria-current] { background: var(--accent-soft); border-color: transparent; }
+  .len-chips a { display: inline-block; font-size: 0.8rem; font-weight: 600; padding: 5px 11px; border-radius: 6px; background: var(--bg); border: 1px solid var(--border); text-decoration: none; }
+  .len-chips a[aria-current] { background: var(--panel); border-color: var(--masu); color: var(--masu); }
   .card-list { list-style: none; padding: 0; margin: 0; }
   .card-list li { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
   .card-list a { font-weight: 700; text-decoration: none; }
@@ -111,7 +118,7 @@
   .src-list li { font-size: 0.78rem !important; line-height: 1.6 !important; }
   .toast {
     position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
-    background: var(--text); color: var(--bg); padding: 10px 18px; border-radius: 999px; font-size: 0.85rem; font-weight: 600;
+    background: var(--text); color: var(--bg); padding: 10px 18px; border-radius: 6px; font-size: 0.85rem; font-weight: 600;
     opacity: 0; pointer-events: none; transition: opacity 0.2s ease; z-index: 10; white-space: nowrap;
   }
   .toast.show { opacity: 1; }

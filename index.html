@@ -22,41 +22,52 @@
 <title>文字数カウント・文字数チェック | モジツール（文字数・テキスト整形・ダミーテキスト生成）</title>
 <meta name="description" content="文字数カウント、機種依存文字チェック、サロゲートペア文字対応のダミーテキスト生成、テキスト差分比較まで、文字・テキストにまつわる作業を無料でブラウザ完結。会員登録不要、入力内容はサーバーに送信されません。">
 <link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#3b6ef6">
+<meta name="theme-color" content="#1b2233">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/favicon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>
   :root {
-    --bg: #f7f7f8;
+    --bg: #f6f6f4;
     --panel: #ffffff;
-    --border: #e2e2e6;
-    --text: #1a1a1e;
-    --text-sub: #6b6b74;
-    --accent: #3b6ef6;
-    --accent-soft: #eef2ff;
-    --danger: #e0503c;
-    --radius: 14px;
+    --border: #dcdcd6;
+    --text: #1b2233;
+    --text-sub: #555c6b;
+    --accent: #23427a;
+    --accent-soft: #eceef2;
+    --danger: #c0281f;
+    --masu: #a9472f;
+    --ink-btn: #1b2233;
+    --ink-btn-text: #ffffff;
+    --radius: 8px;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --bg: #17171a;
-      --panel: #201f23;
-      --border: #34333a;
-      --text: #f0f0f2;
-      --text-sub: #9b9aa3;
-      --accent: #6f93ff;
-      --accent-soft: #262a3f;
+      --bg: #14161b;
+      --panel: #1c1f26;
+      --border: #343844;
+      --text: #e8eaef;
+      --text-sub: #a2a8b5;
+      --accent: #9db8f0;
+      --accent-soft: #262a33;
+      --danger: #ff7a70;
+      --masu: #d98a70;
+      --ink-btn: #e8eaef;
+      --ink-btn-text: #14161b;
     }
   }
   :root[data-theme="dark"] {
-    --bg: #17171a;
-    --panel: #201f23;
-    --border: #34333a;
-    --text: #f0f0f2;
-    --text-sub: #9b9aa3;
-    --accent: #6f93ff;
-    --accent-soft: #262a3f;
+    --bg: #14161b;
+    --panel: #1c1f26;
+    --border: #343844;
+    --text: #e8eaef;
+    --text-sub: #a2a8b5;
+    --accent: #9db8f0;
+    --accent-soft: #262a33;
+    --danger: #ff7a70;
+    --masu: #d98a70;
+    --ink-btn: #e8eaef;
+    --ink-btn-text: #14161b;
   }
   * { box-sizing: border-box; }
   html, body {
@@ -112,7 +123,7 @@
     font-family: inherit;
     font-size: 0.75rem;
     font-weight: 700;
-    border-radius: 999px;
+    border-radius: 6px;
     border: 1px solid var(--border);
     background: var(--panel);
     color: var(--text-sub);
@@ -177,12 +188,15 @@
     min-width: 200px;
   }
   button.action {
-    background: var(--accent-soft);
-    border-color: transparent;
-    color: var(--accent);
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--text);
     font-weight: 600;
     white-space: nowrap;
+    border-radius: 6px;
   }
+  button.action:hover { border-color: var(--text-sub); }
+  button.action[aria-pressed="true"] { border-color: var(--masu); color: var(--masu); }
   button.action:active {
     opacity: 0.7;
   }
@@ -272,8 +286,13 @@
     opacity: 0.7;
   }
   .tab-btn.active {
-    color: var(--accent);
-    border-bottom-color: var(--accent);
+    color: var(--text);
+    border-bottom-color: var(--masu);
+  }
+  .tab-btn .t-short { display: none; }
+  @media (max-width: 480px) {
+    .tab-btn .t-long { display: none; }
+    .tab-btn .t-short { display: inline; }
   }
   .tool-block {
     display: none;
@@ -317,13 +336,13 @@
   .bar-track {
     height: 6px;
     background: var(--accent-soft);
-    border-radius: 999px;
+    border-radius: 6px;
     overflow: hidden;
   }
   .bar-fill {
     height: 100%;
     background: var(--accent);
-    border-radius: 999px;
+    border-radius: 6px;
     transition: width 0.15s ease;
   }
   .bar-fill.over { background: var(--danger); }
@@ -359,7 +378,7 @@
     font-family: inherit;
     font-size: 0.78rem;
     font-weight: 600;
-    border-radius: 999px;
+    border-radius: 6px;
     border: 1px solid var(--border);
     background: var(--bg);
     color: var(--text-sub);
@@ -386,7 +405,7 @@
     gap: 5px;
     font-size: 0.8rem;
     border: 1px solid var(--border);
-    border-radius: 999px;
+    border-radius: 6px;
     padding: 6px 12px;
     cursor: pointer;
     background: var(--bg);
@@ -397,8 +416,9 @@
     margin: 0;
   }
   button.action.primary {
-    background: var(--accent);
-    color: #fff;
+    background: var(--ink-btn);
+    border-color: var(--ink-btn);
+    color: var(--ink-btn-text);
   }
   .kishu-list {
     display: flex;
@@ -409,7 +429,7 @@
   .kishu-chip {
     font-size: 0.8rem;
     border: 1px solid var(--border);
-    border-radius: 999px;
+    border-radius: 6px;
     padding: 4px 10px;
     background: var(--bg);
     color: var(--text);
@@ -467,6 +487,68 @@
     opacity: 0.85;
     border-radius: 3px;
   }
+  /* その他の操作（よく使わない操作はまとめて畳む） */
+  .more-actions { position: relative; }
+  .more-actions > summary {
+    list-style: none; cursor: pointer; font-size: 0.85rem; font-weight: 600; color: var(--text-sub);
+    padding: 8px 4px; text-decoration: underline; text-underline-offset: 3px;
+  }
+  .more-actions > summary::-webkit-details-marker { display: none; }
+  .more-actions[open] > summary { color: var(--text); }
+  .more-actions .more-list { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-top: 6px; }
+  .editor-tools { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin: -4px 0 10px; }
+  /* 入力欄：赤ペンの下線を描く層を、入力欄の後ろに重ねる */
+  .ed-wrap { position: relative; }
+  .ed-wrap textarea { position: relative; z-index: 1; background: transparent; }
+  .ed-mirror {
+    position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
+    white-space: pre-wrap; overflow-wrap: break-word; word-break: normal;
+    font-family: inherit; font-size: 1rem; line-height: 1.7; padding: 18px; color: transparent;
+  }
+  .ed-mirror mark.over {
+    background: transparent; color: transparent;
+    text-decoration: underline wavy var(--danger); text-decoration-thickness: 2px; text-underline-offset: 4px;
+    text-decoration-skip-ink: none;
+  }
+  /* 原稿用紙の枡目（20字×20行）。文字の送り幅（文字＋字間）と枡の幅をそろえるため、px の整数で指定する */
+  .editor-panel.masu .ed-wrap { --fs: 18px; --gap: 11px; --cell: 29px; --padx: 7px; font-size: var(--fs); }
+  @media (max-width: 680px) { .editor-panel.masu .ed-wrap { --fs: 15px; --gap: 9px; --cell: 24px; --padx: 6px; } }
+  @media (max-width: 560px) { .editor-panel.masu .ed-wrap { --fs: 12px; --gap: 6px; --cell: 18px; --padx: 4px; } }
+  @media (max-width: 420px) { .editor-panel.masu .ed-wrap { --fs: 11px; --gap: 5px; --cell: 16px; --padx: 4px; } }
+  @media (max-width: 370px) { .editor-panel.masu .ed-wrap { --fs: 10px; --gap: 4px; --cell: 14px; --padx: 3px; } }
+  .editor-panel.masu textarea, .editor-panel.masu .ed-mirror {
+    font-size: var(--fs); line-height: var(--cell); letter-spacing: var(--gap);
+    padding: var(--cell) var(--padx); width: 100%;
+    font-family: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif JP", serif;
+  }
+  .editor-panel.masu .ed-wrap {
+    background-color: var(--panel);
+    background-image:
+      linear-gradient(to right, color-mix(in srgb, var(--masu) 38%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in srgb, var(--masu) 38%, transparent) 1px, transparent 1px);
+    background-size: var(--cell) var(--cell);
+    background-position: calc(var(--padx) - var(--gap) / 2) 0;
+    width: calc(var(--cell) * 20 + var(--padx) * 2 + 2px); max-width: 100%; margin: 0 auto;
+  }
+  .editor-panel.masu .ed-mirror { width: 100%; }
+  .masu-note { font-size: 0.75rem; color: var(--text-sub); margin: 6px 2px 0; display: none; }
+  .editor-panel.masu + .masu-note, .masu-note.show { display: block; }
+  /* 差分：赤ペンの校正記号 */
+  .proof-view { font-size: 1rem; line-height: 2.4; padding: 16px 18px; white-space: pre-wrap; word-break: break-word; background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); }
+  .proof-view del {
+    color: var(--text); text-decoration-line: line-through; text-decoration-style: double;
+    text-decoration-color: var(--danger); text-decoration-thickness: 1.5px;
+  }
+  .proof-view ins {
+    text-decoration: none; color: var(--danger); font-weight: 700; position: relative;
+    padding: 0 1px; border-bottom: 1.5px solid var(--danger);
+  }
+  .proof-view ins::before {
+    content: "∧"; position: absolute; left: -0.35em; bottom: -1.05em; font-size: 0.8em; font-weight: 400; color: var(--danger);
+  }
+  .proof-legend { font-size: 0.78rem; color: var(--text-sub); margin: 0 0 8px; }
+  .proof-legend del { text-decoration-line: line-through; text-decoration-style: double; text-decoration-color: var(--danger); }
+  .proof-legend ins { text-decoration: none; color: var(--danger); font-weight: 700; border-bottom: 1.5px solid var(--danger); }
   .toast {
     position: fixed;
     left: 50%;
@@ -475,7 +557,7 @@
     background: var(--text);
     color: var(--bg);
     padding: 10px 18px;
-    border-radius: 999px;
+    border-radius: 6px;
     font-size: 0.85rem;
     font-weight: 600;
     box-shadow: 0 6px 20px rgba(0,0,0,0.2);
@@ -579,7 +661,7 @@
     font-size: 0.75rem;
     font-weight: 600;
     padding: 4px 10px;
-    border-radius: 999px;
+    border-radius: 6px;
     background: var(--accent-soft);
     border: 1px solid transparent;
     color: var(--accent);
@@ -616,7 +698,7 @@
     font-weight: 600;
     color: var(--accent);
     background: var(--accent-soft);
-    border-radius: 999px;
+    border-radius: 6px;
     padding: 5px 11px;
   }
   .sticky-count {
@@ -685,9 +767,9 @@
   </header>
 
   <div class="tab-bar" role="tablist">
-    <button type="button" class="tab-btn active" data-tab="count" role="tab" aria-selected="true" data-i18n="tab_count">文字数カウント・テキスト整形</button>
-    <button type="button" class="tab-btn" data-tab="dummy" role="tab" aria-selected="false" data-i18n="tab_dummy">ダミーテキスト生成</button>
-    <button type="button" class="tab-btn" data-tab="diff" role="tab" aria-selected="false" data-i18n="tab_diff">テキスト差分比較</button>
+    <button type="button" class="tab-btn active" data-tab="count" role="tab" aria-selected="true"><span class="t-long" data-i18n="tab_count">文字数カウント・テキスト整形</span><span class="t-short" data-i18n="tab_count_short">数える・整える</span></button>
+    <button type="button" class="tab-btn" data-tab="dummy" role="tab" aria-selected="false"><span class="t-long" data-i18n="tab_dummy">ダミーテキスト生成</span><span class="t-short" data-i18n="tab_dummy_short">ダミー生成</span></button>
+    <button type="button" class="tab-btn" data-tab="diff" role="tab" aria-selected="false"><span class="t-long" data-i18n="tab_diff">テキスト差分比較</span><span class="t-short" data-i18n="tab_diff_short">差分比較</span></button>
   </div>
 
   <section class="tool-block active" data-tab-panel="count">
@@ -738,8 +820,14 @@
     </select>
   </div>
 
-  <div class="editor-panel">
-    <textarea id="editor" placeholder="ここに文章を入力・貼り付けしてください" data-i18n-placeholder="editor_placeholder"></textarea>
+  <div class="editor-tools">
+    <button type="button" class="action" id="masuToggleBtn" aria-pressed="false" data-i18n="btn_masu">原稿用紙の枡目</button>
+  </div>
+  <div class="editor-panel" id="editorPanel">
+    <div class="ed-wrap">
+      <div class="ed-mirror" id="edMirror" aria-hidden="true"></div>
+      <textarea id="editor" placeholder="ここに文章を入力・貼り付けしてください" data-i18n-placeholder="editor_placeholder"></textarea>
+    </div>
     <div class="empty-actions" id="emptyActions">
       <button type="button" class="action" id="pasteBtn" data-i18n="btn_paste">クリップボードから貼り付け</button>
       <button type="button" class="action" id="sampleBtn" data-i18n="btn_sample">サンプル文を入れる</button>
@@ -753,14 +841,20 @@
       <div class="stat"><div class="num" id="genkoCount">0</div><div class="label" data-i18n="stat_genko">原稿用紙(400字換算)</div></div>
     </div>
   </div>
+  <p class="masu-note" id="masuNote" data-i18n="masu_note">枡目は20字×20行（400字詰め）の目安です。半角文字は枡に合いません。上限を超えた部分には赤い波線が付きます。</p>
   <p class="draft-note" data-i18n="draft_note">入力内容はブラウザ内に自動保存されます（他の端末やサーバーとは共有されません）</p>
 
   <div class="below-editor">
-    <button class="action" id="copyBtn" data-i18n="btn_copy">コピー</button>
+    <details class="more-actions">
+      <summary data-i18n="more_actions">その他の操作</summary>
+      <div class="more-list">
+        <button class="action" id="kishuCheckBtn" data-i18n="btn_kishu">機種依存文字チェック</button>
+        <button class="action" id="presetCheckBtn" data-i18n="btn_presetCheck">全プリセット一括チェック</button>
+        <button class="action" id="splitToggleBtn" data-i18n="btn_splitToggle">文字数オーバー分を分割</button>
+      </div>
+    </details>
     <button class="action" id="clearBtn" data-i18n="btn_clear">クリア</button>
-    <button class="action" id="kishuCheckBtn" data-i18n="btn_kishu">機種依存文字チェック</button>
-    <button class="action" id="presetCheckBtn" data-i18n="btn_presetCheck">全プリセット一括チェック</button>
-    <button class="action" id="splitToggleBtn" data-i18n="btn_splitToggle">文字数オーバー分を分割</button>
+    <button class="action primary" id="copyBtn" data-i18n="btn_copy">コピー</button>
   </div>
 
   <div class="limit-gauge" id="limitGauge">
@@ -896,16 +990,9 @@
     </div>
 
     <div class="diff-result" id="diffResult">
-      <div class="diff-grid">
-        <div class="diff-col">
-          <div class="diff-col-label" data-i18n="diff_result_colA_label">テキストA（削除箇所）</div>
-          <div class="diff-char-view" id="diffViewA"></div>
-        </div>
-        <div class="diff-col">
-          <div class="diff-col-label" data-i18n="diff_result_colB_label">テキストB（追加箇所）</div>
-          <div class="diff-char-view" id="diffViewB"></div>
-        </div>
-      </div>
+      <div class="diff-col-label" data-i18n="diff_proof_label">赤字の校正（テキストAをBに直す）</div>
+      <p class="proof-legend"><span data-i18n="diff_legend_del">削除</span>：<del>二重の取り消し線</del>　<span data-i18n="diff_legend_ins">挿入</span>：<ins>∧ と赤字</ins></p>
+      <div class="proof-view" id="diffProof"></div>
     </div>
   </section>
 
@@ -995,6 +1082,15 @@ const I18N = {
     tab_count: '文字数カウント・テキスト整形',
     tab_dummy: 'ダミーテキスト生成',
     tab_diff: 'テキスト差分比較',
+    tab_count_short: '数える・整える',
+    tab_dummy_short: 'ダミー生成',
+    tab_diff_short: '差分比較',
+    btn_masu: '原稿用紙の枡目',
+    masu_note: '枡目は20字×20行（400字詰め）の目安です。半角文字は枡に合いません。上限を超えた部分には赤い波線が付きます。',
+    more_actions: 'その他の操作',
+    diff_proof_label: '赤字の校正（テキストAをBに直す）',
+    diff_legend_del: '削除',
+    diff_legend_ins: '挿入',
     h1_count: '文字数カウント・テキスト整形',
     lead_count: '入力はブラウザ内で完結し、どこにも送信されません。',
     preset_placeholder: '用途',
@@ -1149,6 +1245,15 @@ const I18N = {
     tab_count: 'Character Count & Text Format',
     tab_dummy: 'Dummy Text Generator',
     tab_diff: 'Text Diff Compare',
+    tab_count_short: 'Count',
+    tab_dummy_short: 'Dummy',
+    tab_diff_short: 'Diff',
+    btn_masu: 'Manuscript grid',
+    masu_note: 'The grid shows a 20×20 (400-character) Japanese manuscript sheet. Half-width characters do not fit the cells. Text over the limit gets a red wavy underline.',
+    more_actions: 'More actions',
+    diff_proof_label: 'Proofreading marks (A → B)',
+    diff_legend_del: 'Deleted',
+    diff_legend_ins: 'Inserted',
     h1_count: 'Character Count & Text Format',
     lead_count: 'Everything runs in your browser — nothing is sent anywhere.',
     preset_placeholder: 'Use case',
@@ -1392,6 +1497,7 @@ function updateStats() {
   document.getElementById('emptyActions').classList.toggle('show', text === '');
 
   updateGauge(charCount);
+  if (window.__edMirrorReady) updateMirror();
 }
 
 // 下書きの自動保存（ブラウザのlocalStorageのみに保存。サーバーには送信されない）
@@ -1527,6 +1633,71 @@ editor.addEventListener('input', () => {
   updateStats();
   scheduleDraftSave();
 });
+
+// ===== 上限を超えた部分に赤ペンの波線を引く =====
+// 入力欄の後ろに同じ文字を写した層を置き、超えた部分だけに下線を描く。
+const edMirror = document.getElementById('edMirror');
+function escHtml(t) {
+  return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+// 上限を超え始める位置（文字列のインデックス）。超えていなければ -1。
+function overStartIndex(text) {
+  const key = presetSelect.value;
+  const p = presets[key];
+  if (!p || p.limit === null || key === 'none') return -1;
+  if (p.weighted === 'x') {
+    if (xWeightedLength(text) <= p.limit) return -1;
+    // 見た目の1文字の区切りで二分探索
+    const seg = (typeof Intl !== 'undefined' && Intl.Segmenter) ? new Intl.Segmenter('ja', { granularity: 'grapheme' }) : null;
+    const bounds = seg ? Array.from(seg.segment(text), x => x.index) : (() => { const b = []; let i = 0; for (const c of text) { b.push(i); i += c.length; } return b; })();
+    bounds.push(text.length);
+    let lo = 0, hi = bounds.length - 1;
+    while (lo < hi) {
+      const mid = (lo + hi + 1) >> 1;
+      if (xWeightedLength(text.slice(0, bounds[mid])) <= p.limit) lo = mid; else hi = mid - 1;
+    }
+    return bounds[lo];
+  }
+  // コードポイント単位で数える
+  let count = 0;
+  for (let i = 0; i < text.length;) {
+    if (count === p.limit) return i;
+    const cp = text.codePointAt(i);
+    i += cp > 0xFFFF ? 2 : 1;
+    count++;
+  }
+  return -1;
+}
+function updateMirror() {
+  const text = editor.value;
+  const start = overStartIndex(text);
+  if (start < 0) {
+    edMirror.innerHTML = '';
+  } else {
+    edMirror.innerHTML = escHtml(text.slice(0, start)) + '<mark class="over">' + escHtml(text.slice(start)) + '</mark>\n ';
+  }
+  edMirror.style.width = editor.clientWidth + 'px';
+  edMirror.scrollTop = editor.scrollTop;
+}
+editor.addEventListener('input', updateMirror);
+editor.addEventListener('scroll', () => { edMirror.scrollTop = editor.scrollTop; });
+presetSelect.addEventListener('change', updateMirror);
+window.addEventListener('resize', updateMirror);
+if (typeof ResizeObserver !== 'undefined') new ResizeObserver(updateMirror).observe(editor);
+window.__edMirrorReady = true;
+
+// ===== 原稿用紙の枡目の表示切り替え（設定はこのブラウザだけに保存） =====
+const MASU_KEY = 'mojitool_masu_v1';
+const editorPanel = document.getElementById('editorPanel');
+const masuToggleBtn = document.getElementById('masuToggleBtn');
+function setMasu(on) {
+  editorPanel.classList.toggle('masu', on);
+  masuToggleBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  try { localStorage.setItem(MASU_KEY, on ? '1' : '0'); } catch (e) { /* 何もしない */ }
+  updateMirror();
+}
+masuToggleBtn.addEventListener('click', () => setMasu(!editorPanel.classList.contains('masu')));
+try { if (localStorage.getItem(MASU_KEY) === '1') setMasu(true); } catch (e) { /* 何もしない */ }
 presetSelect.addEventListener('change', () => updateStats());
 
 // 入力欄が空のときだけ出すボタン：クリップボードから貼り付け／サンプル文
@@ -2031,18 +2202,19 @@ const diffB = document.getElementById('diffB');
 const diffRunBtn = document.getElementById('diffRunBtn');
 const diffClearBtn = document.getElementById('diffClearBtn');
 const diffResult = document.getElementById('diffResult');
-const diffViewA = document.getElementById('diffViewA');
-const diffViewB = document.getElementById('diffViewB');
+const diffProof = document.getElementById('diffProof');
 
-// diffResultDataから指定タイプのみ抜き出してrunにまとめ、指定要素へ描画する
-function renderDiffSide(container, diffResultData, keepTypes) {
+// 差分を赤ペンの校正記号で描く：削除は二重の取り消し線、挿入は「∧」と赤字
+function renderProof(container, diffResultData) {
   container.textContent = '';
-  const filtered = diffResultData.filter(d => keepTypes.includes(d.type));
-  groupDiffRuns(filtered).forEach(({ type, text }) => {
-    const run = document.createElement('span');
-    run.className = `diff-run ${type}`;
-    run.textContent = text;
-    container.appendChild(run);
+  groupDiffRuns(diffResultData).forEach(({ type, text }) => {
+    let el;
+    if (type === 'removed') el = document.createElement('del');
+    else if (type === 'added') el = document.createElement('ins');
+    else el = document.createElement('span');
+    // 改行だけの挿入・削除は見えないので記号で示す
+    el.textContent = (type !== 'same') ? text.replace(/\n/g, '↵\n') : text;
+    container.appendChild(el);
   });
 }
 
@@ -2064,10 +2236,7 @@ diffRunBtn.addEventListener('click', () => {
   const removedChars = diffResultData.filter(d => d.type === 'removed').length;
 
   diffResult.classList.add('show');
-  // 左：テキストAをベースに削除箇所をハイライト（追加分は含めない）
-  renderDiffSide(diffViewA, diffResultData, ['same', 'removed']);
-  // 右：テキストBをベースに追加箇所をハイライト（削除分は含めない）
-  renderDiffSide(diffViewB, diffResultData, ['same', 'added']);
+  renderProof(diffProof, diffResultData);
 
   if (addedChars === 0 && removedChars === 0) {
     showToast(t('toast_diffNone'));
@@ -2079,8 +2248,7 @@ diffRunBtn.addEventListener('click', () => {
 diffClearBtn.addEventListener('click', () => {
   diffA.value = '';
   diffB.value = '';
-  diffViewA.textContent = '';
-  diffViewB.textContent = '';
+  diffProof.textContent = '';
   diffResult.classList.remove('show');
   diffA.focus();
 });
